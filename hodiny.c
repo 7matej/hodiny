@@ -71,6 +71,14 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 #pragma GCC diagnostic pop
 
 
+
+
+
+
+
+
+
+
 LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
 static HWND hwnd_cas = 0;
