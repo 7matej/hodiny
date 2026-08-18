@@ -34,12 +34,12 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
     wc.lpszClassName = g_szClassName;
     wc.hIconSm       = LoadIcon(NULL, IDI_APPLICATION);
 
-    ERRORRET(!RegisterClassEx(&wc), "Window Registration Failed!");
+    ERRORREP(!RegisterClassEx(&wc), "Window Registration Failed!");
 
 
     // Step 2: Creating the Window
     /*výpočet velikosti okna*/
-    RECT rct = {0, 0, TEXT_W + 2*OKRAJ, TEXT_H + CIF_H + 2*OKRAJ};
+    RECT rct = {0, 0, TEXT_W + 2*OKRAJ, TEXT_H + CIF_H + 2*OKRAJ + MEZERA};
     AdjustWindowRect(&rct, WS_OVERLAPPEDWINDOW, FALSE);
 
 
@@ -51,7 +51,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
         CW_USEDEFAULT, CW_USEDEFAULT, rct.right-rct.left, rct.bottom-rct.top,
         NULL, NULL, hInstance, NULL);
 
-    ERRORRET(!hwnd, "Window Creation Failed!");
+    ERRORREP(!hwnd, "Window Creation Failed!");
 
 
     ShowWindow(hwnd, nCmdShow);
@@ -83,17 +83,19 @@ static struct tm* struct_cas = NULL;
                 "STATIC",
                 "",
                 WS_CHILD | WS_VISIBLE | SS_CENTER,
-                OKRAJ, OKRAJ + CIF_H, TEXT_W, TEXT_H,
+                OKRAJ, OKRAJ + CIF_H + MEZERA, TEXT_W, TEXT_H,
                 hwnd,
                 (HMENU) ID_CAS,
                 hInstance_g,
                 NULL
             );
-            ERRORRET(!hwnd_cas, "Failed to create static!");
+            ERRORREP(!hwnd_cas, "Failed to create static!");
 
 
             UINT_PTR vysledek = SetTimer(hwnd, ID_TIMER, 200, NULL);
-            ERRORRET(!vysledek, "Failed to create timer!");
+            ERRORREP(!vysledek, "Failed to create timer!");
+
+            zacni_kreslit();
             
             break;
         }
@@ -137,6 +139,7 @@ static struct tm* struct_cas = NULL;
         break;
         case WM_DESTROY:
             KillTimer(hwnd, ID_TIMER);
+            ukonci_kresleni();
             PostQuitMessage(0);
         break;
 
