@@ -35,3 +35,14 @@ void vypl_barvy(void) {
     sys_barvy.pozadi = GetSysColor(COLOR_WINDOW);
     sys_barvy.popredi = GetSysColor(COLOR_WINDOWTEXT);
 }
+
+
+
+void vykresli_text(HDC hdc, RECT* cil, char* text, HFONT font) {
+    SetBkColor(hdc, sys_barvy.pozadi);
+    SetTextColor(hdc, sys_barvy.popredi);
+
+    HFONT stary = SelectObject(hdc, font);
+    DrawText(hdc, text, -1, cil, DT_CENTER | DT_SINGLELINE | DT_VCENTER);
+    SelectObject(hdc, stary);
+}
