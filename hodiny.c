@@ -2,6 +2,7 @@
 #include <time.h>
 
 #include "grafika.h"
+#include "text.h"
 #include "spol.h"
 
 const char g_szClassName[] = "HodinyHlOkno";
@@ -100,6 +101,7 @@ static struct tm* struct_cas = NULL;
                 NULL
             );
             ERRORREP(!hwnd_cas, "Failed to create static!");
+            SendMessage(hwnd_cas, WM_SETFONT, (WPARAM)vytvor_font(), FALSE);
 
 
             UINT_PTR vysledek = SetTimer(hwnd, ID_TIMER, 200, NULL);
@@ -156,6 +158,7 @@ static struct tm* struct_cas = NULL;
         case WM_DESTROY:
             KillTimer(hwnd, ID_TIMER);
             ukonci_kresleni();
+            znic_font();
             PostQuitMessage(0);
         break;
 

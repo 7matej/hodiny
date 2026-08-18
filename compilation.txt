@@ -1,1 +1,1 @@
-gcc hodiny.c grafika.c -o hodiny.exe -Wall -Wextra -pedantic -Os -mwindows
+gcc hodiny.c grafika.c text.c -o hodiny.exe -Wall -Wextra -pedantic -Os -mwindows
