@@ -2,7 +2,6 @@
 #include <time.h>
 
 #include "grafika.h"
-#include "text.h"
 #include "spol.h"
 
 const char g_szClassName[] = "HodinyHlOkno";
@@ -21,7 +20,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
     //Step 1: Registering the Window Class
     WNDCLASSEX wc;
     wc.cbSize        = sizeof(WNDCLASSEX);
-    wc.style         = 0;
+    wc.style         = CS_VREDRAW | CS_HREDRAW;
     wc.lpfnWndProc   = WndProc;
     wc.cbClsExtra    = 0;
     wc.cbWndExtra    = 0;
@@ -36,11 +35,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
     ERRORREP(!RegisterClassEx(&wc), "Window Registration Failed!");
 
 
-    // Step 2: Creating the Window
-    vypl_barvy();
-    
+    // Step 2: Creating the Window    
     /*výpočet velikosti okna*/
-    RECT rct = {0, 0, TEXT_W + 2*OKRAJ, TEXT_H + CIF_H + 2*OKRAJ + MEZERA};
+    RECT rct = {0, 0, MIN_W, MIN_H};
     AdjustWindowRect(&rct, WS_OVERLAPPEDWINDOW, FALSE);
     minvelikost.x = rct.right-rct.left;
     minvelikost.y = rct.bottom-rct.top;
@@ -82,41 +79,18 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
-static HWND hwnd_cas = 0;
 static __time64_t old_time = -1;
 static struct tm* struct_cas = NULL;
 
     switch(msg)
     {
         case WM_CREATE: {
-            hwnd_cas = CreateWindowEx(
-                0,
-                "STATIC",
-                "",
-                WS_CHILD | WS_VISIBLE | SS_CENTER,
-                OKRAJ, OKRAJ + CIF_H + MEZERA, TEXT_W, TEXT_H,
-                hwnd,
-                (HMENU) ID_CAS,
-                hInstance_g,
-                NULL
-            );
-            ERRORREP(!hwnd_cas, "Failed to create static!");
-            SendMessage(hwnd_cas, WM_SETFONT, (WPARAM)vytvor_font(), FALSE);
-
-
             UINT_PTR vysledek = SetTimer(hwnd, ID_TIMER, 200, NULL);
             ERRORREP(!vysledek, "Failed to create timer!");
 
             zacni_kreslit();
             
             break;
-        }
-
-        case WM_CTLCOLORSTATIC: {
-            HDC hdcStatic = (HDC) wParam;
-            SetTextColor(hdcStatic, sys_barvy.popredi);
-            SetBkMode(hdcStatic, TRANSPARENT);
-            return (HRESULT)GetSysColorBrush(COLOR_WINDOW);
         }
 
         case WM_GETMINMAXINFO: {
@@ -132,11 +106,7 @@ static struct tm* struct_cas = NULL;
             if (new_time != old_time) {
                 old_time = new_time;
 
-                char buffer[10];
                 struct_cas = _localtime64(&new_time);
-                strftime(buffer, 9, "%H:%M:%S", struct_cas);
-
-                SendMessage(hwnd_cas, WM_SETTEXT, 0, (LPARAM)buffer);
                 InvalidateRect(hwnd, NULL, TRUE);
                 break;
             }
@@ -158,7 +128,6 @@ static struct tm* struct_cas = NULL;
         case WM_DESTROY:
             KillTimer(hwnd, ID_TIMER);
             ukonci_kresleni();
-            znic_font();
             PostQuitMessage(0);
         break;
 
