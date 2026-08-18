@@ -1,0 +1,135 @@
+#include <windows.h>
+#include <time.h>
+
+#include "spol.h"
+
+const char g_szClassName[] = "HodinyHlOkno";
+HINSTANCE hInstance_g;
+
+LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
+    LPSTR lpCmdLine, int nCmdShow)
+{
+    hInstance_g = hInstance;
+
+    WNDCLASSEX wc;
+    HWND hwnd;
+    MSG Msg;
+
+    //Step 1: Registering the Window Class
+    wc.cbSize        = sizeof(WNDCLASSEX);
+    wc.style         = 0;
+    wc.lpfnWndProc   = WndProc;
+    wc.cbClsExtra    = 0;
+    wc.cbWndExtra    = 0;
+    wc.hInstance     = hInstance;
+    wc.hIcon         = LoadIcon(NULL, IDI_APPLICATION);
+    wc.hCursor       = LoadCursor(NULL, IDC_ARROW);
+    wc.hbrBackground = (HBRUSH)(COLOR_WINDOW+1);
+    wc.lpszMenuName  = NULL;
+    wc.lpszClassName = g_szClassName;
+    wc.hIconSm       = LoadIcon(NULL, IDI_APPLICATION);
+
+    ERRORRET(!RegisterClassEx(&wc), "Window Registration Failed!");
+
+
+    // Step 2: Creating the Window
+    RECT rct = {0, 0, SIRKA + 2*OKRAJ, VYSKA + 2*OKRAJ};
+    AdjustWindowRect(&rct, WS_OVERLAPPEDWINDOW, FALSE);
+
+
+    hwnd = CreateWindowEx(
+        WS_EX_CLIENTEDGE,
+        g_szClassName,
+        "Hodiny",
+        WS_OVERLAPPEDWINDOW,
+        CW_USEDEFAULT, CW_USEDEFAULT, rct.right-rct.left, rct.bottom-rct.top,
+        NULL, NULL, hInstance, NULL);
+
+    ERRORRET(!hwnd, "Window Creation Failed!");
+
+
+    ShowWindow(hwnd, nCmdShow);
+    UpdateWindow(hwnd);
+
+
+    // The Message Loop
+    while(GetMessage(&Msg, NULL, 0, 0) > 0)
+    {
+        TranslateMessage(&Msg);
+        DispatchMessage(&Msg);
+    }
+    return Msg.wParam;
+}
+#pragma GCC diagnostic pop
+
+
+LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+{
+static HWND hwnd_cas = 0;
+static __time64_t old_time = 0;
+
+    switch(msg)
+    {
+        case WM_CREATE: {
+            hwnd_cas = CreateWindowEx(
+                0,
+                "STATIC",
+                "",
+                WS_CHILD | WS_VISIBLE | SS_CENTER,
+                OKRAJ, OKRAJ, SIRKA, VYSKA,
+                hwnd,
+                (HMENU) ID_CAS,
+                hInstance_g,
+                NULL
+            );
+            ERRORRET(!hwnd_cas, "Failed to create static!");
+
+
+            UINT_PTR vysledek = SetTimer(hwnd, ID_TIMER, 200, NULL);
+            ERRORRET(!vysledek, "Failed to create timer!");
+            
+            break;
+        }
+
+        case WM_CTLCOLORSTATIC: {
+            HDC hdcStatic = (HDC) wParam;
+            SetTextColor(hdcStatic, GetSysColor(COLOR_WINDOWTEXT));
+            SetBkMode(hdcStatic, TRANSPARENT);
+            return (HRESULT)GetSysColorBrush(COLOR_WINDOW);
+        }
+
+        case WM_TIMER: {
+            __time64_t new_time;
+            _time64(&new_time);
+
+            if (new_time != old_time) {
+                old_time = new_time;
+
+                char buffer[10];
+                struct tm* cas = _localtime64(&new_time);
+                strftime(buffer, 9, "%H:%M:%S", cas);
+
+                SendMessage(hwnd_cas, WM_SETTEXT, 0, (LPARAM)buffer);
+                break;
+            }
+            
+            break;
+        }
+
+        case WM_CLOSE:
+            DestroyWindow(hwnd);
+        break;
+        case WM_DESTROY:
+            KillTimer(hwnd, ID_TIMER);
+            PostQuitMessage(0);
+        break;
+
+        default:
+            return DefWindowProc(hwnd, msg, wParam, lParam);
+    }
+    return 0;
+}
