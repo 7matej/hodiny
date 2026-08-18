@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <time.h>
 
+#include "grafika.h"
 #include "spol.h"
 
 const char g_szClassName[] = "HodinyHlOkno";
@@ -37,7 +38,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 
     // Step 2: Creating the Window
-    RECT rct = {0, 0, SIRKA + 2*OKRAJ, VYSKA + 2*OKRAJ};
+    /*výpočet velikosti okna*/
+    RECT rct = {0, 0, TEXT_W + 2*OKRAJ, TEXT_H + CIF_H + 2*OKRAJ};
     AdjustWindowRect(&rct, WS_OVERLAPPEDWINDOW, FALSE);
 
 
@@ -70,7 +72,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
 static HWND hwnd_cas = 0;
-static __time64_t old_time = 0;
+static __time64_t old_time = -1;
+static struct tm* struct_cas = NULL;
 
     switch(msg)
     {
@@ -80,7 +83,7 @@ static __time64_t old_time = 0;
                 "STATIC",
                 "",
                 WS_CHILD | WS_VISIBLE | SS_CENTER,
-                OKRAJ, OKRAJ, SIRKA, VYSKA,
+                OKRAJ, OKRAJ + CIF_H, TEXT_W, TEXT_H,
                 hwnd,
                 (HMENU) ID_CAS,
                 hInstance_g,
@@ -110,14 +113,23 @@ static __time64_t old_time = 0;
                 old_time = new_time;
 
                 char buffer[10];
-                struct tm* cas = _localtime64(&new_time);
-                strftime(buffer, 9, "%H:%M:%S", cas);
+                struct_cas = _localtime64(&new_time);
+                strftime(buffer, 9, "%H:%M:%S", struct_cas);
 
                 SendMessage(hwnd_cas, WM_SETTEXT, 0, (LPARAM)buffer);
+                InvalidateRect(hwnd, NULL, TRUE);
                 break;
             }
             
             break;
+        }
+
+        case WM_PAINT: {
+            if (struct_cas) {
+                vykresli(hwnd, struct_cas);
+                break;
+            }
+            return DefWindowProc(hwnd, msg, wParam, lParam);
         }
 
         case WM_CLOSE:

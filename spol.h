@@ -1,18 +1,23 @@
 #pragma once
 
-#include <stdlib.h>
 
 #define ERRORRET(podminka, chyba) \
     if(podminka) {  \
         MessageBox(NULL, chyba, "Error!", MB_ICONEXCLAMATION | MB_OK);    \
-        exit(1);   \
     }   
 
 
 /*rozložení*/
 #define OKRAJ 50
-#define VYSKA 50
-#define SIRKA 200
+
+#define CIF_H 200
+#define CIF_W CIF_H
+
+#define TEXT_H 50
+#define TEXT_W CIF_W
+
+#define CIF_CENTER_X  (OKRAJ + CIF_W/2)
+#define CIF_CENTER_Y  (OKRAJ + CIF_H/2)
 
 
 /*ID*/
