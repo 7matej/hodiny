@@ -27,7 +27,7 @@ void vykresli(HWND hwnd, struct tm* cas) {
     /*ručičky*/
     vykresli_rucicku(hdc, pera[0], R, cas->tm_sec);
     vykresli_rucicku(hdc, pera[1], R*0.9, cas->tm_min);
-    vykresli_rucicku(hdc, pera[2], R*0.4, cas->tm_hour * 5);
+    vykresli_rucicku(hdc, pera[2], R*0.4, cas->tm_hour * 5 + cas->tm_min/12);
 
     EndPaint(hwnd, &ps);
 }
