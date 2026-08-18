@@ -6,6 +6,7 @@
 
 const char g_szClassName[] = "HodinyHlOkno";
 HINSTANCE hInstance_g;
+POINT minvelikost;
 
 LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
@@ -41,14 +42,15 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
     /*výpočet velikosti okna*/
     RECT rct = {0, 0, TEXT_W + 2*OKRAJ, TEXT_H + CIF_H + 2*OKRAJ + MEZERA};
     AdjustWindowRect(&rct, WS_OVERLAPPEDWINDOW, FALSE);
-
+    minvelikost.x = rct.right-rct.left;
+    minvelikost.y = rct.bottom-rct.top;
 
     hwnd = CreateWindowEx(
         WS_EX_CLIENTEDGE,
         g_szClassName,
         "Hodiny",
         WS_OVERLAPPEDWINDOW,
-        CW_USEDEFAULT, CW_USEDEFAULT, rct.right-rct.left, rct.bottom-rct.top,
+        CW_USEDEFAULT, CW_USEDEFAULT, minvelikost.x, minvelikost.y,
         NULL, NULL, hInstance, NULL);
 
     ERRORREP(!hwnd, "Window Creation Failed!");
@@ -105,6 +107,12 @@ static struct tm* struct_cas = NULL;
             SetTextColor(hdcStatic, GetSysColor(COLOR_WINDOWTEXT));
             SetBkMode(hdcStatic, TRANSPARENT);
             return (HRESULT)GetSysColorBrush(COLOR_WINDOW);
+        }
+
+        case WM_GETMINMAXINFO: {
+            LPMINMAXINFO info = (LPMINMAXINFO) lParam;
+            info->ptMinTrackSize = minvelikost;
+            break;
         }
 
         case WM_TIMER: {
