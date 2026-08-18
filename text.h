@@ -4,8 +4,17 @@
 
 #define FONT_SIZE 12
 
+struct barvy {
+    COLORREF popredi, pozadi;
+};
+
+extern struct barvy sys_barvy;
+
 HFONT vytvor_font(void);
 /*vytvoří font / vrátí uložený font*/
 
 void znic_font(void);
 /*uvolní zdroje*/
+
+void vypl_barvy(void);
+/*vyplní globální proměnnou sys_barvy*/

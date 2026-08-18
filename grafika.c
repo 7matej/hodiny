@@ -2,6 +2,7 @@
 #include <math.h>
 
 #include "spol.h"
+#include "text.h"
 #include "grafika.h"
 
 struct bod {
@@ -68,20 +69,19 @@ static void spocti_bod(struct bod* vysledek, int r, int cas) {
 }
 
 
-static HPEN vytvor_pero(int sirka, COLORREF barva) {
-    HPEN pero = CreatePen(PS_SOLID, sirka, barva);
+static HPEN vytvor_pero(int sirka) {
+    HPEN pero = CreatePen(PS_SOLID, sirka, sys_barvy.popredi);
     ERRORREP(!pero, "Failed to create pen!");
     return pero;
 }
 
 void zacni_kreslit(void) {
     /*vytvoření per pro ručičky*/
-    COLORREF barva = GetSysColor(COLOR_WINDOWTEXT);
-    pera[0] = vytvor_pero(1, barva);
-    pera[1] = vytvor_pero(2, barva);
-    pera[2] = vytvor_pero(4, barva);
+    pera[0] = vytvor_pero(1);
+    pera[1] = vytvor_pero(2);
+    pera[2] = vytvor_pero(4);
     /*štětec na tečky*/
-    stetec = CreateSolidBrush(barva);
+    stetec = CreateSolidBrush(sys_barvy.popredi);
     ERRORREP(!stetec, "Failed to create brush!");
 }
 

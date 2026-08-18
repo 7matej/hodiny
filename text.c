@@ -4,6 +4,7 @@
 #include "text.h"
 
 static HFONT hf = NULL;
+struct barvy sys_barvy;
 
 HFONT vytvor_font(void) {
     if (hf) {
@@ -28,4 +29,9 @@ HFONT vytvor_font(void) {
 
 void znic_font(void) {
     DeleteObject(hf);
+}
+
+void vypl_barvy(void) {
+    sys_barvy.pozadi = GetSysColor(COLOR_WINDOW);
+    sys_barvy.popredi = GetSysColor(COLOR_WINDOWTEXT);
 }

@@ -18,11 +18,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 {
     hInstance_g = hInstance;
 
-    WNDCLASSEX wc;
-    HWND hwnd;
-    MSG Msg;
-
     //Step 1: Registering the Window Class
+    WNDCLASSEX wc;
     wc.cbSize        = sizeof(WNDCLASSEX);
     wc.style         = 0;
     wc.lpfnWndProc   = WndProc;
@@ -40,13 +37,15 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 
     // Step 2: Creating the Window
+    vypl_barvy();
+    
     /*výpočet velikosti okna*/
     RECT rct = {0, 0, TEXT_W + 2*OKRAJ, TEXT_H + CIF_H + 2*OKRAJ + MEZERA};
     AdjustWindowRect(&rct, WS_OVERLAPPEDWINDOW, FALSE);
     minvelikost.x = rct.right-rct.left;
     minvelikost.y = rct.bottom-rct.top;
 
-    hwnd = CreateWindowEx(
+    HWND hwnd = CreateWindowEx(
         WS_EX_CLIENTEDGE,
         g_szClassName,
         "Hodiny",
@@ -62,6 +61,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 
     // The Message Loop
+    MSG Msg;
     while(GetMessage(&Msg, NULL, 0, 0) > 0)
     {
         TranslateMessage(&Msg);
@@ -114,7 +114,7 @@ static struct tm* struct_cas = NULL;
 
         case WM_CTLCOLORSTATIC: {
             HDC hdcStatic = (HDC) wParam;
-            SetTextColor(hdcStatic, GetSysColor(COLOR_WINDOWTEXT));
+            SetTextColor(hdcStatic, sys_barvy.popredi);
             SetBkMode(hdcStatic, TRANSPARENT);
             return (HRESULT)GetSysColorBrush(COLOR_WINDOW);
         }
