@@ -3,7 +3,7 @@
 
 #define ERRORREP(podminka, chyba) \
     if(podminka) {  \
-        MessageBox(NULL, chyba, "Error!", MB_ICONEXCLAMATION | MB_OK);    \
+        MessageBox(NULL, chyba, "Error!", MB_ICONERROR | MB_OK);    \
     }   
 
 
