@@ -4,18 +4,17 @@
 #include "grafika.h"
 #include "spol.h"
 
-static const char g_szClassName[] = "HodinyHlOkno";
-static HINSTANCE hInstance_g;
+static const char jmeno_tridy[] = "HodinyHlOkno";
 static POINT minvelikost;
 
 LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-parameter"
+
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
     LPSTR lpCmdLine, int nCmdShow)
 {
-    hInstance_g = hInstance;
 
     //Step 1: Registering the Window Class
     WNDCLASSEX wc;
@@ -29,7 +28,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
     wc.hCursor       = LoadCursor(NULL, IDC_ARROW);
     wc.hbrBackground = (HBRUSH)(COLOR_WINDOW+1);
     wc.lpszMenuName  = NULL;
-    wc.lpszClassName = g_szClassName;
+    wc.lpszClassName = jmeno_tridy;
     wc.hIconSm       = LoadIcon(NULL, IDI_APPLICATION);
 
     ERRORREP(!RegisterClassEx(&wc), "Window Registration Failed!");
@@ -44,7 +43,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
     HWND hwnd = CreateWindowEx(
         WS_EX_CLIENTEDGE,
-        g_szClassName,
+        jmeno_tridy,
         "Hodiny",
         WS_OVERLAPPEDWINDOW,
         CW_USEDEFAULT, CW_USEDEFAULT, minvelikost.x, minvelikost.y,
