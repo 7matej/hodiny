@@ -4,9 +4,9 @@
 #include "grafika.h"
 #include "spol.h"
 
-const char g_szClassName[] = "HodinyHlOkno";
-HINSTANCE hInstance_g;
-POINT minvelikost;
+static const char g_szClassName[] = "HodinyHlOkno";
+static HINSTANCE hInstance_g;
+static POINT minvelikost;
 
 LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 

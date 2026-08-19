@@ -4,7 +4,7 @@
 #include "layout.h"
 
 struct layout layout;
-RECT posledni = {0};
+static RECT posledni = {0};
 
 void spocitej_layout(HWND hwnd) {
     RECT rct;
