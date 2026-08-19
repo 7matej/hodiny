@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <math.h>
 #include <time.h>
+#include <stdbool.h>
 
 #include "spol.h"
 #include "text.h"
@@ -8,8 +9,18 @@
 #include "grafika.h"
 
 
+static RECT klient_area = {0};
+static HBITMAP buffer = NULL;
+static HBITMAP puvodni_buffer = NULL;
+
 static HPEN pera[3];
 static HBRUSH stetec;
+
+
+static bool zmenila_se_velikost(HWND hwnd);
+static void vytvor_buffer(HDC hdc);
+static HDC start_double_buf(HDC hdc);
+static void end_double_buf(HDC hdc, HDC memHDC);
 
 static void vykresli_rucicku(HDC hdc, HPEN pero, int r, int cas);
 static void vykresli_tecky(HDC hdc, int rr);
@@ -21,25 +32,69 @@ void vykresli(HWND hwnd, struct tm* cas) {
     HDC hdc = BeginPaint(hwnd, &ps);
     ERRORREP(!hdc, "Failed to create HDC!");
 
-    spocitej_layout(hwnd);
+    if (zmenila_se_velikost(hwnd)) {
+        vytvor_buffer(hdc);
+        spocitej_layout(hwnd);
+    }
+    HDC memhdc = start_double_buf(hdc);
 
     /*ciferník*/
-    vykresli_tecky(hdc, 2);
+    vykresli_tecky(memhdc, 2);
 
     /*ručičky*/
-    vykresli_rucicku(hdc, pera[0], layout.R, cas->tm_sec);
-    vykresli_rucicku(hdc, pera[1], layout.R*0.9, cas->tm_min);
-    vykresli_rucicku(hdc, pera[2], layout.R*0.4, cas->tm_hour * 5 + cas->tm_min/12);
+    vykresli_rucicku(memhdc, pera[0], layout.R, cas->tm_sec);
+    vykresli_rucicku(memhdc, pera[1], layout.R*0.9, cas->tm_min);
+    vykresli_rucicku(memhdc, pera[2], layout.R*0.4, cas->tm_hour * 5 + cas->tm_min/12);
 
     /*text*/
-    char buffer[10];
-    strftime(buffer, 9, "%H:%M:%S", cas);
-    vykresli_text(hdc, &(layout.text), buffer, vytvor_font());
+    char text_buffer[10];
+    strftime(text_buffer, 9, "%H:%M:%S", cas);
+    vykresli_text(memhdc, &(layout.text), text_buffer, vytvor_font());
 
+    end_double_buf(hdc, memhdc);
     EndPaint(hwnd, &ps);
 }
 
 
+
+/*double buffering*/
+static bool zmenila_se_velikost(HWND hwnd) {
+    RECT rct;
+    GetClientRect(hwnd, &rct);
+
+    if (klient_area.right == rct.right && klient_area.bottom == rct.bottom && buffer) {
+        return false;
+    }
+    memcpy(&klient_area, &rct, sizeof(RECT));
+    return true;
+}
+
+static void vytvor_buffer(HDC hdc) {
+    if (buffer) {
+        DeleteObject(buffer);
+    }
+    buffer = CreateCompatibleBitmap(hdc, klient_area.right, klient_area.bottom);
+}
+
+static HDC start_double_buf(HDC hdc) {
+    HDC memHDC = CreateCompatibleDC(hdc);
+    ERRORREP(!memHDC, "Failed to create memory HDC!");
+    puvodni_buffer = SelectObject(memHDC, buffer);
+
+    FillRect(memHDC, &klient_area, GetSysColorBrush(COLOR_WINDOW));
+
+    return memHDC;
+}
+
+static void end_double_buf(HDC hdc, HDC memHDC) {
+    BitBlt(hdc, 0, 0, klient_area.right, klient_area.bottom, memHDC, 0, 0, SRCCOPY);
+    SelectObject(memHDC, puvodni_buffer);
+    DeleteDC(memHDC);
+}
+
+
+
+/*vykreslování tvarů*/
 static void vykresli_rucicku(HDC hdc, HPEN pero, int r, int cas) {
     struct bod konec;
     spocti_bod(&konec, r, cas);
@@ -75,6 +130,8 @@ static void spocti_bod(struct bod* vysledek, int r, int cas) {
 }
 
 
+
+/*správa per a štětců*/
 static HPEN vytvor_pero(int sirka) {
     HPEN pero = CreatePen(PS_SOLID, sirka, sys_barvy.popredi);
     ERRORREP(!pero, "Failed to create pen!");
@@ -98,4 +155,7 @@ void ukonci_kresleni(void) {
     }
     DeleteObject(stetec);
     znic_font();
+    if (buffer) {
+        DeleteObject(buffer);
+    }
 }

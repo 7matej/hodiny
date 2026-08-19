@@ -14,5 +14,6 @@ struct layout {
 
 extern struct layout layout;
 
-void spocitej_layout(HWND hwnd);
+void spocitej_layout(RECT* rcr);
 /*uloží layout do glob. proměnné na základě velikosti okna*/
+/*přijímá ukazatel na obdélník vrácený fcí GetClientRect*/

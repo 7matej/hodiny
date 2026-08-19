@@ -4,21 +4,12 @@
 #include "layout.h"
 
 struct layout layout;
-static RECT posledni = {0};
 
-void spocitej_layout(HWND hwnd) {
-    RECT rct;
-    GetClientRect(hwnd, &rct);
-
-    if (posledni.right == rct.right && posledni.bottom == rct.bottom) {
-        return;         /*nezměněno od posledního volání*/
-    }
-    memcpy(&posledni, &rct, sizeof(RECT));
+void spocitej_layout(RECT* rct) {
     
-
     /*dostupné místo pro ciferník*/
-    int x = rct.right - 2*OKRAJ;
-    int y = rct.bottom - 2*OKRAJ - MEZERA - TEXT_H;
+    int x = rct->right - 2*OKRAJ;
+    int y = rct->bottom - 2*OKRAJ - MEZERA - TEXT_H;
 
     int d = x;
     if (y < x) {
@@ -32,10 +23,10 @@ void spocitej_layout(HWND hwnd) {
     int text_h = TEXT_H;
 
     /*rozměry vert. okraje*/
-    int okraj_y = (rct.bottom - MEZERA - TEXT_H - d)/2;
+    int okraj_y = (rct->bottom - MEZERA - TEXT_H - d)/2;
 
     /*souřadnice*/
-    layout.cif_center.x = rct.right/2;
+    layout.cif_center.x = rct->right/2;
     layout.cif_center.y = okraj_y + layout.R;
 
     layout.text.left = OKRAJ;

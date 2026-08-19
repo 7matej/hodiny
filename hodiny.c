@@ -106,7 +106,7 @@ static struct tm* struct_cas = NULL;
                 old_time = new_time;
 
                 struct_cas = _localtime64(&new_time);
-                InvalidateRect(hwnd, NULL, TRUE);
+                InvalidateRect(hwnd, NULL, FALSE);
                 break;
             }
             
