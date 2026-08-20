@@ -1,6 +1,7 @@
 #include <windows.h>
 
 #include "spol.h"
+#include "rozmery.h"
 #include "text.h"
 
 static HFONT hf = NULL;
@@ -11,11 +12,8 @@ HFONT vytvor_font(void) {
         return hf;
     }
     
-    HDC hdc = GetDC(NULL);
-    int lfHeight = -MulDiv(FONT_SIZE, GetDeviceCaps(hdc, LOGPIXELSY), 72);
-    ReleaseDC(NULL, hdc);
 
-    hf = CreateFont(lfHeight, 0, 0, 0, 0, FALSE, 0, 0, 0, 0, 0, 0, 0, "Century Gothic");
+    hf = CreateFont(-rozmery.font_h, 0, 0, 0, 0, FALSE, 0, 0, 0, 0, 0, 0, 0, "Century Gothic");
 
     if (hf) {
         return hf;
@@ -28,7 +26,10 @@ HFONT vytvor_font(void) {
 }
 
 void znic_font(void) {
-    DeleteObject(hf);
+    if (hf) {
+        DeleteObject(hf);
+    }
+    hf = NULL;
 }
 
 void vypl_barvy(void) {

@@ -1,0 +1,5 @@
+#include <windows.h>
+#include <winuser.h>
+#include "spol.h"
+
+ID_MANIFEST RT_MANIFEST hodiny.exe.manifest

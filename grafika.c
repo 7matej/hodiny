@@ -6,6 +6,7 @@
 #include "spol.h"
 #include "text.h"
 #include "layout.h"
+#include "rozmery.h"
 #include "grafika.h"
 
 
@@ -39,7 +40,7 @@ void vykresli(HWND hwnd, struct tm* cas) {
     HDC memhdc = start_double_buf(hdc);
 
     /*ciferník*/
-    vykresli_tecky(memhdc, 2);
+    vykresli_tecky(memhdc, rozmery.rr);
 
     /*ručičky*/
     vykresli_rucicku(memhdc, pera[0], layout.R, cas->tm_sec);
@@ -141,9 +142,9 @@ static HPEN vytvor_pero(int sirka) {
 void zacni_kreslit(void) {
     vypl_barvy();
     /*vytvoření per pro ručičky*/
-    pera[0] = vytvor_pero(1);
-    pera[1] = vytvor_pero(2);
-    pera[2] = vytvor_pero(4);
+    pera[0] = vytvor_pero(rozmery.sek);
+    pera[1] = vytvor_pero(rozmery.min);
+    pera[2] = vytvor_pero(rozmery.hod);
     /*štětec na tečky*/
     stetec = CreateSolidBrush(sys_barvy.popredi);
     ERRORREP(!stetec, "Failed to create brush!");

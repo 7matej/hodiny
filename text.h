@@ -14,7 +14,7 @@ HFONT vytvor_font(void);
 /*vytvoří font / vrátí uložený font*/
 
 void znic_font(void);
-/*uvolní zdroje*/
+/*zničí uložený font*/
 
 void vypl_barvy(void);
 /*vyplní globální proměnnou sys_barvy*/

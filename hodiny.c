@@ -2,10 +2,10 @@
 #include <time.h>
 
 #include "grafika.h"
+#include "rozmery.h"
 #include "spol.h"
 
 static const char jmeno_tridy[] = "HodinyHlOkno";
-static POINT minvelikost;
 
 LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
@@ -35,22 +35,22 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 
     // Step 2: Creating the Window    
-    /*výpočet velikosti okna*/
-    RECT rct = {0, 0, MIN_W, MIN_H};
-    AdjustWindowRect(&rct, WS_OVERLAPPEDWINDOW, FALSE);
-    minvelikost.x = rct.right-rct.left;
-    minvelikost.y = rct.bottom-rct.top;
-
     HWND hwnd = CreateWindowEx(
         WS_EX_CLIENTEDGE,
         jmeno_tridy,
         "Hodiny",
         WS_OVERLAPPEDWINDOW,
-        CW_USEDEFAULT, CW_USEDEFAULT, minvelikost.x, minvelikost.y,
+        CW_USEDEFAULT, CW_USEDEFAULT, puvodni.min_w, puvodni.min_h,
         NULL, NULL, hInstance, NULL);
 
     ERRORREP(!hwnd, "Window Creation Failed!");
 
+    /*zde je vykonák kód ve WM_CREATE*/
+
+    rozmery_init(hwnd);
+    uprav_rozmery_okna(hwnd);
+
+    zacni_kreslit();
 
     ShowWindow(hwnd, nCmdShow);
     UpdateWindow(hwnd);
@@ -86,15 +86,18 @@ static struct tm* struct_cas = NULL;
         case WM_CREATE: {
             UINT_PTR vysledek = SetTimer(hwnd, ID_TIMER, 200, NULL);
             ERRORREP(!vysledek, "Failed to create timer!");
+            break;
+        }
 
-            zacni_kreslit();
-            
+        case WM_DPICHANGED: {
+            zmen_dpi(hwnd, (RECT*)lParam, LOWORD(wParam));
             break;
         }
 
         case WM_GETMINMAXINFO: {
             LPMINMAXINFO info = (LPMINMAXINFO) lParam;
-            info->ptMinTrackSize = minvelikost;
+            info->ptMinTrackSize.x = rozmery.min_w;
+            info->ptMinTrackSize.y = rozmery.min_h;
             break;
         }
 

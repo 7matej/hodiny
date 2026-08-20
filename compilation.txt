@@ -1,1 +1,2 @@
-gcc hodiny.c grafika.c text.c -o hodiny.exe -Wall -Wextra -pedantic -Os -mwindows
+gcc hodiny.c grafika.c text.c res.o layout.c rozmery.c -o hodiny.exe -Wall -Wextra -pedantic -Os -mwindows
+windres resources.rc -o res.o
