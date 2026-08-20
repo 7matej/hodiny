@@ -34,7 +34,7 @@ void vykresli(HWND hwnd, struct tm* cas) {
 
     if (zmenila_se_velikost(hwnd)) {
         vytvor_buffer(hdc);
-        spocitej_layout(hwnd);
+        spocitej_layout(&klient_area);
     }
     HDC memhdc = start_double_buf(hdc);
 
