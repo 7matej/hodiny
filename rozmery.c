@@ -10,15 +10,15 @@ struct rozmery puvodni = {
     .mezera = 50,
     .text_h = 50,
     
-    .font_h = 16,
+    .font_h = 36,
     
     .min_w = 300,
     .min_h = 500,
 
-    .sek = 1,
-    .min = 2,
-    .hod = 4,
-    .rr = 2,
+    .sek = 2,
+    .min = 3,
+    .hod = 5,
+    .rr = 4,
 };
 struct rozmery rozmery;
 

@@ -13,7 +13,18 @@ HFONT vytvor_font(void) {
     }
     
 
-    hf = CreateFont(-rozmery.font_h, 0, 0, 0, 0, FALSE, 0, 0, 0, 0, 0, 0, 0, "Century Gothic");
+    hf = CreateFont(
+        -rozmery.font_h, 0,     /*rozměry*/
+        0, 0,                   /*otočení*/
+        FW_LIGHT,               /*tloušťka*/
+        0,                      /*kurzíva*/
+        0, 0,                   /*podtržení, přeškrtnutí*/
+        ANSI_CHARSET,           /*charset*/
+        OUT_TT_PRECIS,          /*pokud je v systému více fontů se stejným názvem, použije se TrueType font*/
+        0,                      /*ořezání textu*/
+        CLEARTYPE_QUALITY,      /*kvalita vykreslení fontu*/
+        VARIABLE_PITCH | FF_ROMAN,  /*řídí výběr fontu, pokud není vyžádaný font dostupný*/
+        "Sitka Display");
 
     if (hf) {
         return hf;
