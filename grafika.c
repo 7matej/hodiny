@@ -24,7 +24,10 @@ static HDC start_double_buf(HDC hdc);
 static void end_double_buf(HDC hdc, HDC memHDC);
 
 static void vykresli_rucicku(HDC hdc, HPEN pero, int r, int cas);
-static void vykresli_tecky(HDC hdc, int rr);
+static void vykresli_tecky(HDC hdc);
+static void vykresli_stred(HDC hdc);
+
+static void vykresli_tecku(HDC hdc, struct bod* stred, int rr);
 static void spocti_bod(struct bod* vysledek, int r, int cas);
 
 
@@ -40,12 +43,15 @@ void vykresli(HWND hwnd, struct tm* cas) {
     HDC memhdc = start_double_buf(hdc);
 
     /*ciferník*/
-    vykresli_tecky(memhdc, rozmery.rr);
+    vykresli_tecky(memhdc);
 
     /*ručičky*/
     vykresli_rucicku(memhdc, pera[0], layout.R, cas->tm_sec);
     vykresli_rucicku(memhdc, pera[1], layout.R*0.9, cas->tm_min);
     vykresli_rucicku(memhdc, pera[2], layout.R*0.4, cas->tm_hour * 5 + cas->tm_min/12);
+
+    /*středový puntík*/
+    vykresli_stred(memhdc);
 
     /*text*/
     char text_buffer[10];
@@ -109,17 +115,37 @@ static void vykresli_rucicku(HDC hdc, HPEN pero, int r, int cas) {
 }
 
 
-static void vykresli_tecky(HDC hdc, int rr) {
+static void vykresli_tecky(HDC hdc) {
     HBRUSH puvodni = SelectObject(hdc, stetec);
 
-    for (int cas = 0; cas < 60; cas += 5) {
+    int rr;
+    for (int cas = 0; cas < 60; cas++) {
         struct bod stred;
         spocti_bod(&stred, layout.R, cas);
 
-        Ellipse(hdc, stred.x-rr, stred.y-rr, stred.x+rr, stred.y+rr);
+        if (!(cas % 5)) {
+            rr = rozmery.RR;
+        } else {
+            rr = rozmery.rr;
+        }
+
+        vykresli_tecku(hdc, &stred, rr);
     }
 
     SelectObject(hdc, puvodni);
+}
+
+static void vykresli_stred(HDC hdc) {
+    HBRUSH puvodni = SelectObject(hdc, GetSysColorBrush(COLOR_WINDOWTEXT));
+        vykresli_tecku(hdc, &(layout.cif_center), rozmery.RR);
+    SelectObject(hdc, GetSysColorBrush(COLOR_WINDOW));
+        vykresli_tecku(hdc, &(layout.cif_center), rozmery.rr);
+    SelectObject(hdc, puvodni);
+}
+
+
+static void vykresli_tecku(HDC hdc, struct bod* stred, int rr) {
+    Ellipse(hdc, stred->x-rr, stred->y-rr, stred->x+rr, stred->y+rr);
 }
 
 

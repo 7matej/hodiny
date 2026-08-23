@@ -24,15 +24,18 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
     wc.cbClsExtra    = 0;
     wc.cbWndExtra    = 0;
     wc.hInstance     = hInstance;
-    wc.hIcon         = LoadIcon(NULL, IDI_APPLICATION);
+    wc.hIcon         = NULL;
     wc.hCursor       = LoadCursor(NULL, IDC_ARROW);
     wc.hbrBackground = (HBRUSH)(COLOR_WINDOW+1);
     wc.lpszMenuName  = NULL;
     wc.lpszClassName = jmeno_tridy;
-    wc.hIconSm       = LoadIcon(NULL, IDI_APPLICATION);
+    wc.hIconSm       = NULL;
 
     ERRORREP(!RegisterClassEx(&wc), "Window Registration Failed!");
 
+    /*doporučeno z bezpečnostních důvodů před vytvořením Timeru*/
+    BOOL zapnuto = FALSE;
+    SetUserObjectInformationW(GetCurrentProcess(), UOI_TIMERPROC_EXCEPTION_SUPPRESSION, &zapnuto, sizeof(BOOL));
 
     // Step 2: Creating the Window    
     HWND hwnd = CreateWindowEx(

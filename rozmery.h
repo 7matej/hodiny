@@ -7,7 +7,7 @@ struct rozmery {
     font_h,                        /*výška fontu*/
     min_w, min_h,               /*minimální rozměry okna*/
     hod, min, sek,              /*tloušťky ručiček*/
-    rr;                         /*poloměr teček*/
+    RR, rr;                         /*poloměry teček*/
 };
 
 extern struct rozmery puvodni;

@@ -18,7 +18,9 @@ struct rozmery puvodni = {
     .sek = 2,
     .min = 3,
     .hod = 5,
-    .rr = 4,
+
+    .RR = 4,
+    .rr = 2,
 };
 struct rozmery rozmery;
 
