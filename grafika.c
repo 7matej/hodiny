@@ -141,9 +141,9 @@ static void vykresli_tecky(HDC hdc) {
 
 static void vykresli_stred(HDC hdc) {
     HBRUSH puvodni = SelectObject(hdc, GetSysColorBrush(COLOR_WINDOWTEXT));
-        vykresli_tecku(hdc, &(layout.cif_center), rozmery_cif.RR);
+        vykresli_tecku(hdc, &(layout.cif_center), rozmery_cif.Rv);
     SelectObject(hdc, GetSysColorBrush(COLOR_WINDOW));
-        vykresli_tecku(hdc, &(layout.cif_center), rozmery_cif.rr);
+        vykresli_tecku(hdc, &(layout.cif_center), rozmery_cif.Ri);
     SelectObject(hdc, puvodni);
 }
 

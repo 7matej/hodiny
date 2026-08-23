@@ -13,7 +13,7 @@ struct rozmery {
 struct rozmery_cif {
     short R,
     hod, min, sek,              /*tloušťky ručiček*/
-    RR, rr;                         /*poloměry teček*/
+    Ri, Rv, RR, rr;             /*poloměry teček*/
 };
 
 extern struct rozmery puvodni;

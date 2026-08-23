@@ -21,6 +21,9 @@ struct rozmery_cif puvodni_cif = {
     .min = 3,
     .hod = 5,
 
+    .Rv = 5,
+    .Ri = 3,
+
     .RR = 4,
     .rr = 2,
 };
