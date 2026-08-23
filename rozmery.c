@@ -14,7 +14,9 @@ struct rozmery puvodni = {
     
     .min_w = 300,
     .min_h = 500,
+};
 
+struct rozmery_cif puvodni_cif = {
     .sek = 2,
     .min = 3,
     .hod = 5,
@@ -23,6 +25,7 @@ struct rozmery puvodni = {
     .rr = 2,
 };
 struct rozmery rozmery;
+struct rozmery_cif rozmery_cif;
 
 
 /*chybí v hlavičkovém souboru*/
@@ -30,14 +33,22 @@ extern UINT GetDpiForWindow(HWND hwnd);
 extern BOOL AdjustWindowRectExForDpi(LPRECT lpRect, DWORD dwStyle, BOOL bMenu, DWORD dwExStyle, UINT dpi);
 
 
+static void _prepocti(short* dst, const short* src, int delka, int dpi, int dpi_base);
+
+
 static void prepocti(int dpi) {
     short* dst = (short*) &rozmery;
     const short* src = (short*) &puvodni;
 
-    int delka = sizeof(struct rozmery) / sizeof(short);
+    _prepocti(dst, src, sizeof(struct rozmery), dpi, USER_DEFAULT_SCREEN_DPI);
+}
+
+
+static void _prepocti(short* dst, const short* src, int delka, int dpi, int dpi_base) {
+    delka /= sizeof(short);
 
     for (int i = 0; i < delka; i++) {
-        dst[i] = ((int)src[i] * dpi) / USER_DEFAULT_SCREEN_DPI;
+        dst[i] = ((int)src[i] * dpi) / dpi_base;
         
         if (!dst[i]) {
             dst[i] = 1;
@@ -72,4 +83,15 @@ void uprav_rozmery_okna(HWND hwnd) {
     rct.bottom - rct.top,
     SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOMOVE
     );
+}
+
+void prepocti_rozmery_cif(int R, int R_base) {
+    if (R == rozmery_cif.R) {
+        return;                 /*R se nezměnilo*/
+    }
+    puvodni_cif.R = R_base;
+    _prepocti((short*)&rozmery_cif, (short*)&puvodni_cif, sizeof(struct rozmery_cif), R, R_base);
+
+    ukonci_kresleni();
+    zacni_kreslit();
 }

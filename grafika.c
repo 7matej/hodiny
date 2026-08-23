@@ -9,6 +9,8 @@
 #include "rozmery.h"
 #include "grafika.h"
 
+#define R_BASE 91
+
 
 static RECT klient_area = {0};
 static HBITMAP buffer = NULL;
@@ -37,9 +39,11 @@ void vykresli(HWND hwnd, struct tm* cas) {
     ERRORREP(!hdc, "Failed to create HDC!");
 
     if (zmenila_se_velikost(hwnd)) {
-        vytvor_buffer(hdc);
         spocitej_layout(&klient_area);
+        prepocti_rozmery_cif(layout.R, R_BASE);
+        vytvor_buffer(hdc);
     }
+    
     HDC memhdc = start_double_buf(hdc);
 
     /*ciferník*/
@@ -124,9 +128,9 @@ static void vykresli_tecky(HDC hdc) {
         spocti_bod(&stred, layout.R, cas);
 
         if (!(cas % 5)) {
-            rr = rozmery.RR;
+            rr = rozmery_cif.RR;
         } else {
-            rr = rozmery.rr;
+            rr = rozmery_cif.rr;
         }
 
         vykresli_tecku(hdc, &stred, rr);
@@ -137,9 +141,9 @@ static void vykresli_tecky(HDC hdc) {
 
 static void vykresli_stred(HDC hdc) {
     HBRUSH puvodni = SelectObject(hdc, GetSysColorBrush(COLOR_WINDOWTEXT));
-        vykresli_tecku(hdc, &(layout.cif_center), rozmery.RR);
+        vykresli_tecku(hdc, &(layout.cif_center), rozmery_cif.RR);
     SelectObject(hdc, GetSysColorBrush(COLOR_WINDOW));
-        vykresli_tecku(hdc, &(layout.cif_center), rozmery.rr);
+        vykresli_tecku(hdc, &(layout.cif_center), rozmery_cif.rr);
     SelectObject(hdc, puvodni);
 }
 
@@ -168,9 +172,9 @@ static HPEN vytvor_pero(int sirka) {
 void zacni_kreslit(void) {
     vypl_barvy();
     /*vytvoření per pro ručičky*/
-    pera[0] = vytvor_pero(rozmery.sek);
-    pera[1] = vytvor_pero(rozmery.min);
-    pera[2] = vytvor_pero(rozmery.hod);
+    pera[0] = vytvor_pero(rozmery_cif.sek);
+    pera[1] = vytvor_pero(rozmery_cif.min);
+    pera[2] = vytvor_pero(rozmery_cif.hod);
     /*štětec na tečky*/
     stetec = CreateSolidBrush(sys_barvy.popredi);
     ERRORREP(!stetec, "Failed to create brush!");
@@ -184,5 +188,6 @@ void ukonci_kresleni(void) {
     znic_font();
     if (buffer) {
         DeleteObject(buffer);
+        buffer = NULL;
     }
 }

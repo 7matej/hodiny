@@ -10,11 +10,20 @@ struct rozmery {
     RR, rr;                         /*poloměry teček*/
 };
 
+struct rozmery_cif {
+    short R,
+    hod, min, sek,              /*tloušťky ručiček*/
+    RR, rr;                         /*poloměry teček*/
+};
+
 extern struct rozmery puvodni;
 /*obsahuje původní rozměry v pixelech pro monitor s DPI 96 (100%)*/
-
 extern struct rozmery rozmery;
 /*obsahuje přepočtené rozměry pro použití v aplikaci*/
+
+extern struct rozmery_cif puvodni_cif;
+extern struct rozmery_cif rozmery_cif;
+/*rozměry ciferníku jsou ondobně přepočteny při změně velikosti okna na základě poloměru R*/
 
 
 void rozmery_init(HWND hwnd);
@@ -30,3 +39,5 @@ zničí starý font a pera voláním
 ukonci_kresleni();
 zacni_kreslit();
 */
+
+void prepocti_rozmery_cif(int R, int R_base);
