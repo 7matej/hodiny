@@ -39,7 +39,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
     // Step 2: Creating the Window    
     HWND hwnd = CreateWindowEx(
-        WS_EX_CLIENTEDGE,
+        WS_EX_WINDOWEDGE | WS_EX_TOPMOST,
         jmeno_tridy,
         "Hodiny",
         WS_OVERLAPPEDWINDOW,
