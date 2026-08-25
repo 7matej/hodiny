@@ -32,12 +32,17 @@ static void vykresli_tecku(HDC hdc, struct bod* stred, int rr);
 static void spocti_bod(struct bod* vysledek, int r, int cas);
 
 static void obnov_pera(void);
+static bool zmenily_se_barvy(void);
 
 
 void vykresli(HWND hwnd, struct tm* cas) {
     PAINTSTRUCT ps;
     HDC hdc = BeginPaint(hwnd, &ps);
     ERRORREP(!hdc, "Failed to create HDC!");
+
+    if (zmenily_se_barvy()) {
+        obnov_pera();
+    }
 
     if (zmenila_se_velikost(hwnd)) {
         spocitej_layout(&klient_area);
@@ -203,4 +208,14 @@ void ukonci_kresleni(void) {
 
 void dpi_zmeneno(void) {
     znic_font();
+}
+
+static bool zmenily_se_barvy(void) {
+    static COLORREF predchozi_barva = -1;
+    COLORREF nova_barva = GetSysColor(COLOR_WINDOWTEXT);
+
+    bool zmena = pera[0] && predchozi_barva != nova_barva;
+
+    predchozi_barva = nova_barva;
+    return zmena;
 }
