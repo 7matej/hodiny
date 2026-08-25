@@ -68,8 +68,7 @@ void zmen_dpi(HWND hwnd, RECT* nove_okno, int dpi) {
         nove_okno->bottom - nove_okno->top,
         SWP_NOZORDER | SWP_NOACTIVATE
     );
-    ukonci_kresleni();
-    zacni_kreslit();
+    dpi_zmeneno();
 }
 
 void rozmery_init(HWND hwnd) {
@@ -94,7 +93,4 @@ void prepocti_rozmery_cif(int R, int R_base) {
     }
     puvodni_cif.R = R_base;
     _prepocti((short*)&rozmery_cif, (short*)&puvodni_cif, sizeof(struct rozmery_cif), R, R_base);
-
-    ukonci_kresleni();
-    zacni_kreslit();
 }

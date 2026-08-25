@@ -17,7 +17,6 @@ static HBITMAP buffer = NULL;
 static HBITMAP puvodni_buffer = NULL;
 
 static HPEN pera[3];
-static HBRUSH stetec;
 
 
 static bool zmenila_se_velikost(HWND hwnd);
@@ -32,6 +31,8 @@ static void vykresli_stred(HDC hdc);
 static void vykresli_tecku(HDC hdc, struct bod* stred, int rr);
 static void spocti_bod(struct bod* vysledek, int r, int cas);
 
+static void obnov_pera(void);
+
 
 void vykresli(HWND hwnd, struct tm* cas) {
     PAINTSTRUCT ps;
@@ -41,6 +42,8 @@ void vykresli(HWND hwnd, struct tm* cas) {
     if (zmenila_se_velikost(hwnd)) {
         spocitej_layout(&klient_area);
         prepocti_rozmery_cif(layout.R, R_BASE);
+
+        obnov_pera();
         vytvor_buffer(hdc);
     }
     
@@ -120,7 +123,7 @@ static void vykresli_rucicku(HDC hdc, HPEN pero, int r, int cas) {
 
 
 static void vykresli_tecky(HDC hdc) {
-    HBRUSH puvodni = SelectObject(hdc, stetec);
+    HBRUSH puvodni = SelectObject(hdc, GetSysColorBrush(COLOR_WINDOWTEXT));
 
     int rr;
     for (int cas = 0; cas < 60; cas++) {
@@ -162,32 +165,42 @@ static void spocti_bod(struct bod* vysledek, int r, int cas) {
 
 
 
-/*správa per a štětců*/
+/*správa per a dalších objektů*/
 static HPEN vytvor_pero(int sirka) {
-    HPEN pero = CreatePen(PS_SOLID, sirka, sys_barvy.popredi);
+    HPEN pero = CreatePen(PS_SOLID, sirka, GetSysColor(COLOR_WINDOWTEXT));
     ERRORREP(!pero, "Failed to create pen!");
     return pero;
 }
 
-void zacni_kreslit(void) {
-    vypl_barvy();
-    /*vytvoření per pro ručičky*/
+static void vytvor_pera(void) {
     pera[0] = vytvor_pero(rozmery_cif.sek);
     pera[1] = vytvor_pero(rozmery_cif.min);
     pera[2] = vytvor_pero(rozmery_cif.hod);
-    /*štětec na tečky*/
-    stetec = CreateSolidBrush(sys_barvy.popredi);
-    ERRORREP(!stetec, "Failed to create brush!");
+}
+
+static void znic_pera(void) {
+    for (int i = 0; i < 3; i++) {
+        if (pera[i]) {
+            DeleteObject(pera[i]);
+            pera[i] = NULL;
+        }
+    }
+}
+
+static void obnov_pera(void) {
+    znic_pera();
+    vytvor_pera();
 }
 
 void ukonci_kresleni(void) {
-    for (int i = 0; i < 3; i++) {
-        DeleteObject(pera[i]);
-    }
-    DeleteObject(stetec);
+    znic_pera();
     znic_font();
     if (buffer) {
         DeleteObject(buffer);
         buffer = NULL;
     }
+}
+
+void dpi_zmeneno(void) {
+    znic_font();
 }

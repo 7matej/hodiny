@@ -5,7 +5,7 @@
 #include "text.h"
 
 static HFONT hf = NULL;
-struct barvy sys_barvy;
+//struct barvy sys_barvy;
 
 HFONT vytvor_font(void) {
     if (hf) {
@@ -43,16 +43,16 @@ void znic_font(void) {
     hf = NULL;
 }
 
-void vypl_barvy(void) {
-    sys_barvy.pozadi = GetSysColor(COLOR_WINDOW);
-    sys_barvy.popredi = GetSysColor(COLOR_WINDOWTEXT);
-}
+//void vypl_barvy(void) {
+//    sys_barvy.pozadi = GetSysColor(COLOR_WINDOW);
+//    sys_barvy.popredi = GetSysColor(COLOR_WINDOWTEXT);
+//}
 
 
 
 void vykresli_text(HDC hdc, RECT* cil, char* text, HFONT font) {
-    SetBkColor(hdc, sys_barvy.pozadi);
-    SetTextColor(hdc, sys_barvy.popredi);
+    SetBkColor(hdc, GetSysColor(COLOR_WINDOW));
+    SetTextColor(hdc, GetSysColor(COLOR_WINDOWTEXT));
 
     HFONT stary = SelectObject(hdc, font);
     DrawText(hdc, text, -1, cil, DT_CENTER | DT_SINGLELINE | DT_VCENTER);

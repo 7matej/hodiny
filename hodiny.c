@@ -26,7 +26,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
     wc.hInstance     = hInstance;
     wc.hIcon         = NULL;
     wc.hCursor       = LoadCursor(NULL, IDC_ARROW);
-    wc.hbrBackground = (HBRUSH)(COLOR_WINDOW+1);
+    wc.hbrBackground = GetStockObject(HOLLOW_BRUSH);
     wc.lpszMenuName  = NULL;
     wc.lpszClassName = jmeno_tridy;
     wc.hIconSm       = NULL;
@@ -52,8 +52,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
     rozmery_init(hwnd);
     uprav_rozmery_okna(hwnd);
-
-    zacni_kreslit();
 
     ShowWindow(hwnd, nCmdShow);
     UpdateWindow(hwnd);

@@ -36,8 +36,9 @@ pozn.: k získání údajů o DPI je třeba nejprve vytvořit okno*/
 void zmen_dpi(HWND hwnd, RECT* nove_okno, int dpi);
 /*změní velkost okna, přepočte rozměry
 zničí starý font a pera voláním
-ukonci_kresleni();
-zacni_kreslit();
+dpi_zmeneno()
 */
 
 void prepocti_rozmery_cif(int R, int R_base);
+/*přepočte rozměry prvků ciferníku a uloží je do glob. prěměnné
+při změně velikosti okna*/

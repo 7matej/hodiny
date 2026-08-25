@@ -4,9 +4,9 @@
 
 #define FONT_SIZE 12
 
-struct barvy {
-    COLORREF popredi, pozadi;
-};
+//struct barvy {
+//    COLORREF popredi, pozadi;
+//};
 
 extern struct barvy sys_barvy;
 
@@ -16,7 +16,7 @@ HFONT vytvor_font(void);
 void znic_font(void);
 /*zničí uložený font*/
 
-void vypl_barvy(void);
+//void vypl_barvy(void);
 /*vyplní globální proměnnou sys_barvy*/
 
 
