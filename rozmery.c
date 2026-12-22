@@ -5,7 +5,7 @@
 #include "grafika.h"
 #include "rozmery.h"
 
-struct rozmery puvodni = {
+struct rozmery rozmery = {
     .okraj = 50,
     .mezera = 50,
     .text_h = 50,
@@ -27,7 +27,6 @@ struct rozmery_cif puvodni_cif = {
     .RR = 4,
     .rr = 2,
 };
-struct rozmery rozmery;
 struct rozmery_cif rozmery_cif;
 
 
@@ -38,13 +37,6 @@ extern BOOL AdjustWindowRectExForDpi(LPRECT lpRect, DWORD dwStyle, BOOL bMenu, D
 
 static void _prepocti(short* dst, const short* src, int delka, int dpi, int dpi_base);
 
-
-static void prepocti(int dpi) {
-    short* dst = (short*) &rozmery;
-    const short* src = (short*) &puvodni;
-
-    _prepocti(dst, src, sizeof(struct rozmery), dpi, USER_DEFAULT_SCREEN_DPI);
-}
 
 
 static void _prepocti(short* dst, const short* src, int delka, int dpi, int dpi_base) {
@@ -60,7 +52,7 @@ static void _prepocti(short* dst, const short* src, int delka, int dpi, int dpi_
 }
 
 void zmen_dpi(HWND hwnd, RECT* nove_okno, int dpi) {
-    prepocti(dpi);
+    //prepocti(dpi);
     SetWindowPos(
         hwnd, NULL, 
         nove_okno->left, nove_okno->top, 
@@ -68,24 +60,9 @@ void zmen_dpi(HWND hwnd, RECT* nove_okno, int dpi) {
         nove_okno->bottom - nove_okno->top,
         SWP_NOZORDER | SWP_NOACTIVATE
     );
-    dpi_zmeneno();
+    //dpi_zmeneno();
 }
 
-void rozmery_init(HWND hwnd) {
-    int dpi = GetDpiForWindow(hwnd);
-    prepocti(dpi);
-}
-
-void uprav_rozmery_okna(HWND hwnd) {
-    RECT rct = {0, 0, puvodni.min_w, puvodni.min_h};
-    AdjustWindowRectExForDpi(&rct, WS_OVERLAPPEDWINDOW, FALSE, 0, GetDpiForWindow(hwnd));
-    SetWindowPos(hwnd, NULL, 
-    0, 0,
-    rct.right - rct.left,
-    rct.bottom - rct.top,
-    SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOMOVE
-    );
-}
 
 void prepocti_rozmery_cif(int R, int R_base) {
     if (R == rozmery_cif.R) {
@@ -93,4 +70,8 @@ void prepocti_rozmery_cif(int R, int R_base) {
     }
     puvodni_cif.R = R_base;
     _prepocti((short*)&rozmery_cif, (short*)&puvodni_cif, sizeof(struct rozmery_cif), R, R_base);
+}
+
+int prepocti_pro_dpi(int x, HWND hwnd) {
+    return MulDiv(x, GetDpiForWindow(hwnd), USER_DEFAULT_SCREEN_DPI);
 }

@@ -43,15 +43,13 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
         jmeno_tridy,
         "Hodiny",
         WS_OVERLAPPEDWINDOW,
-        CW_USEDEFAULT, CW_USEDEFAULT, puvodni.min_w, puvodni.min_h,
+        CW_USEDEFAULT, CW_USEDEFAULT, rozmery.min_w, rozmery.min_h,
         NULL, NULL, hInstance, NULL);
 
     ERRORREP(!hwnd, "Window Creation Failed!");
 
-    /*zde je vykonák kód ve WM_CREATE*/
+    /*zde je vykonán kód ve WM_CREATE*/
 
-    rozmery_init(hwnd);
-    uprav_rozmery_okna(hwnd);
 
     ShowWindow(hwnd, nCmdShow);
     UpdateWindow(hwnd);
@@ -97,8 +95,8 @@ static struct tm* struct_cas = NULL;
 
         case WM_GETMINMAXINFO: {
             LPMINMAXINFO info = (LPMINMAXINFO) lParam;
-            info->ptMinTrackSize.x = rozmery.min_w;
-            info->ptMinTrackSize.y = rozmery.min_h;
+            info->ptMinTrackSize.x = prepocti_pro_dpi(rozmery.min_w, hwnd);
+            info->ptMinTrackSize.y = prepocti_pro_dpi(rozmery.min_h, hwnd);
             break;
         }
 
