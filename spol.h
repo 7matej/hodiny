@@ -13,6 +13,9 @@
         MessageBox(hwnd, buffer, "Info", MB_ICONINFORMATION | MB_OK); \
     }
 
+#define MAX(x, y) ((x) > (y) ? (x) : (y))
+#define MIN(x, y) ((x) > (y) ? (y) : (x))
+
 /*ID*/
 #define ID_MANIFEST 1
 

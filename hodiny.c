@@ -3,7 +3,7 @@
 
 #include "grafika2.h"
 #include "objekty.h"
-#include "rozmery.h"
+#include "layout.h"
 #include "spol.h"
 
 static const char jmeno_tridy[] = "HodinyHlOkno";
@@ -44,7 +44,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
         jmeno_tridy,
         "Hodiny",
         WS_OVERLAPPEDWINDOW,
-        CW_USEDEFAULT, CW_USEDEFAULT, rozmery.min_w, rozmery.min_h,
+        CW_USEDEFAULT, CW_USEDEFAULT, ROZMER_MIN_W, ROZMER_MIN_H,
         NULL, NULL, hInstance, NULL);
 
     ERRORREP(!hwnd, "Window Creation Failed!");
@@ -93,14 +93,21 @@ static struct tm* struct_cas = NULL;
         }
 
         case WM_DPICHANGED: {
-            zmen_dpi(hwnd, (RECT*)lParam, LOWORD(wParam));
+            RECT* nove_okno = (RECT*)lParam;
+            SetWindowPos(
+                hwnd, NULL, 
+                nove_okno->left, nove_okno->top, 
+                nove_okno->right - nove_okno->left,
+                nove_okno->bottom - nove_okno->top,
+                SWP_NOZORDER | SWP_NOACTIVATE
+            );
             break;
         }
 
         case WM_GETMINMAXINFO: {
             LPMINMAXINFO info = (LPMINMAXINFO) lParam;
-            info->ptMinTrackSize.x = prepocti_pro_dpi(rozmery.min_w, hwnd);
-            info->ptMinTrackSize.y = prepocti_pro_dpi(rozmery.min_h, hwnd);
+            info->ptMinTrackSize.x = prepocti_pro_dpi(ROZMER_MIN_W, hwnd);
+            info->ptMinTrackSize.y = prepocti_pro_dpi(ROZMER_MIN_H, hwnd);
             break;
         }
 
