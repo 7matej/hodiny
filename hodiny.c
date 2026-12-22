@@ -1,7 +1,8 @@
 #include <windows.h>
 #include <time.h>
 
-#include "grafika.h"
+#include "grafika2.h"
+#include "objekty.h"
 #include "rozmery.h"
 #include "spol.h"
 
@@ -85,6 +86,10 @@ static struct tm* struct_cas = NULL;
         case WM_CREATE: {
             UINT_PTR vysledek = SetTimer(hwnd, ID_TIMER, 200, NULL);
             ERRORREP(!vysledek, "Failed to create timer!");
+
+            if FAILED(vytvor_nezavisle_zdr()) {
+                return -1;
+            }
             break;
         }
 
@@ -98,6 +103,11 @@ static struct tm* struct_cas = NULL;
             info->ptMinTrackSize.x = prepocti_pro_dpi(rozmery.min_w, hwnd);
             info->ptMinTrackSize.y = prepocti_pro_dpi(rozmery.min_h, hwnd);
             break;
+        }
+
+        case WM_SIZE: {
+            resize(hwnd);
+            return DefWindowProc(hwnd, msg, wParam, lParam);
         }
 
         case WM_TIMER: {
@@ -117,7 +127,7 @@ static struct tm* struct_cas = NULL;
 
         case WM_PAINT: {
             if (struct_cas) {
-                vykresli(hwnd, struct_cas);
+                //vykresli(hwnd, struct_cas);
                 break;
             }
             return DefWindowProc(hwnd, msg, wParam, lParam);
@@ -128,7 +138,10 @@ static struct tm* struct_cas = NULL;
         break;
         case WM_DESTROY:
             KillTimer(hwnd, ID_TIMER);
-            ukonci_kresleni();
+            
+            uvolni_zdr();
+            uvolni_nezavisle_zdr();
+            
             PostQuitMessage(0);
         break;
 
