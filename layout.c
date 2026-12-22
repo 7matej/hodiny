@@ -6,11 +6,11 @@
 
 struct layout layout;
 
-void spocitej_layout(RECT* rct) {
+void spocitej_layout(int width, int heigh) {
     
     /*dostupné místo pro ciferník*/
-    int x = rct->right - 2*rozmery.okraj;
-    int y = rct->bottom - 2*rozmery.okraj - rozmery.mezera - rozmery.text_h;
+    int x = width - 2*rozmery.okraj;
+    int y = heigh - 2*rozmery.okraj - rozmery.mezera - rozmery.text_h;
 
     int d = x;
     if (y < x) {
@@ -24,10 +24,10 @@ void spocitej_layout(RECT* rct) {
     int text_h = rozmery.text_h;
 
     /*rozměry vert. okraje*/
-    int okraj_y = (rct->bottom - rozmery.mezera - rozmery.text_h - d)/2;
+    int okraj_y = (heigh - rozmery.mezera - rozmery.text_h - d)/2;
 
     /*souřadnice*/
-    layout.cif_center.x = rct->right/2;
+    layout.cif_center.x = width/2;
     layout.cif_center.y = okraj_y + layout.R;
 
     layout.text.left = rozmery.okraj;

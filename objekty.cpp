@@ -1,6 +1,9 @@
 #include <windows.h>
 #include <d2d1.h>
 
+extern "C" {
+#include "layout.h"
+}
 #include "objekty.h"
 
 ID2D1Factory            *pFactory;
@@ -14,6 +17,12 @@ template <class T> static void SafeRelease(T **ppT) {
         *ppT = NULL;
     }
 }
+
+static void zavolej_layout(void) {
+    D2D1_SIZE_F fsize = pRenderTarget->GetSize();
+    spocitej_layout(fsize.width, fsize.height);
+}
+
 
 extern "C" {
 HRESULT vytvor_nezavisle_zdr(void) {
@@ -40,8 +49,11 @@ HRESULT vytvor_zdr(HWND hwnd) {
     if (FAILED(hr)) {return hr;}
 
     hr = pRenderTarget->CreateSolidColorBrush(D2D1::ColorF(1, 1, 1), &pWhiteBrush);
+
+    zavolej_layout();
     return hr;
 }
+
 
 void resize(HWND hwnd) {
     if (pRenderTarget) {
@@ -50,6 +62,8 @@ void resize(HWND hwnd) {
 
         D2D1_SIZE_U size = D2D1::SizeU(rc.right, rc.bottom);
         pRenderTarget->Resize(size);
+
+        zavolej_layout();
     }
 }
 

@@ -19,10 +19,10 @@ gcc  /*něco.c*/ -c -Wall -Wextra -pedantic -Os -mwindows
 windres resources.rc -o res.o
 
 #najednou
-gcc -c hodiny.c rozmery.c -Wall -Wextra -pedantic -Os -mwindows
+gcc -c hodiny.c rozmery.c layout.c -Wall -Wextra -pedantic -Os -mwindows
 
 2)C++
 g++ -c objekty.cpp grafika2.cpp -Wall -Wextra -pedantic -Os -mwindows
 
 3) linkování
-g++ hodiny.o grafika2.o res.o rozmery.o objekty.o -o hodiny.exe -mwindows -nostdlib++ -ld2d1
+g++ hodiny.o grafika2.o res.o rozmery.o objekty.o layout.o -o hodiny.exe -mwindows -nostdlib++ -ld2d1
