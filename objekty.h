@@ -7,6 +7,7 @@
 extern ID2D1Factory            *pFactory;
 extern ID2D1HwndRenderTarget   *pRenderTarget;
 extern ID2D1SolidColorBrush    *pBlackBrush;
+extern ID2D1SolidColorBrush    *pWhiteBrush;
 
 extern "C" {
 #endif

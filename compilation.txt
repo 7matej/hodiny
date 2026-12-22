@@ -22,7 +22,7 @@ windres resources.rc -o res.o
 gcc -c hodiny.c rozmery.c -Wall -Wextra -pedantic -Os -mwindows
 
 2)C++
-g++ -c objekty.cpp -Wall -Wextra -pedantic -Os -mwindows
+g++ -c objekty.cpp grafika2.cpp -Wall -Wextra -pedantic -Os -mwindows
 
 3) linkování
-g++ hodiny.o res.o rozmery.o objekty.o -o hodiny.exe -mwindows -nostdlib++ -ld2d1
+g++ hodiny.o grafika2.o res.o rozmery.o objekty.o -o hodiny.exe -mwindows -nostdlib++ -ld2d1

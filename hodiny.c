@@ -76,8 +76,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 
 
-LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
-{
+LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 static __time64_t old_time = -1;
 static struct tm* struct_cas = NULL;
 
@@ -126,11 +125,8 @@ static struct tm* struct_cas = NULL;
         }
 
         case WM_PAINT: {
-            if (struct_cas) {
-                //vykresli(hwnd, struct_cas);
-                break;
-            }
-            return DefWindowProc(hwnd, msg, wParam, lParam);
+            vykresli(hwnd, struct_cas);
+            break;
         }
 
         case WM_CLOSE:
