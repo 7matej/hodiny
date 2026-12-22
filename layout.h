@@ -11,15 +11,22 @@
 #define ROZMER_MIN_W    300
 #define ROZMER_MIN_H    500
 
-#define ROZMER_SEK      0.02
-#define ROZMER_MIN      0.03
-#define ROZMER_HOD      0.05
 
-#define ROZMER_RV       0.05
-#define ROZMER_RI       0.03
+#define ROZMER_SEK      1
+#define ROZMER_MIN      0.9
+#define ROZMER_HOD      0.4
 
-#define ROZMER_RR       0.04
-#define ROZMER_rr       0.02
+#define ROZMER_T_SEK    0.02
+#define ROZMER_T_MIN    0.03
+#define ROZMER_T_HOD    0.05
+
+#define ROZMER_R_T      0.035
+#define ROZMER_R_t      0.015
+
+#define ROZMER_R_K      0.04
+#define ROZMER_R_k      0.02
+
+#define PRESAH          0.13
 
 
 

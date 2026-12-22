@@ -10,7 +10,7 @@ ID2D1Factory            *pFactory;
 ID2D1HwndRenderTarget   *pRenderTarget;
 ID2D1SolidColorBrush    *pBlackBrush;
 ID2D1SolidColorBrush    *pWhiteBrush;
-
+ID2D1StrokeStyle        *pStrokeStyle;
 template <class T> static void SafeRelease(T **ppT) {
     if (*ppT) {
         (*ppT)->Release();
@@ -26,7 +26,27 @@ static void zavolej_layout(void) {
 
 extern "C" {
 HRESULT vytvor_nezavisle_zdr(void) {
-    return D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, &pFactory);
+    HRESULT hr = D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, &pFactory);
+    if FAILED(hr) {return hr;}
+
+    D2D1_STROKE_STYLE_PROPERTIES vlastnosti = {
+        .startCap = D2D1_CAP_STYLE_FLAT,
+        .endCap = D2D1_CAP_STYLE_TRIANGLE,
+        .dashCap = D2D1_CAP_STYLE_FLAT,
+        .lineJoin = D2D1_LINE_JOIN_MITER,
+        .miterLimit = 1,
+        .dashStyle = D2D1_DASH_STYLE_SOLID,
+        .dashOffset = 0,
+    };
+
+    hr = pFactory->CreateStrokeStyle(
+        &vlastnosti,
+        NULL,
+        0,
+        &pStrokeStyle
+    );
+
+    return hr;
 }
 
 
@@ -74,6 +94,7 @@ void uvolni_zdr(void) {
 }
 
 void uvolni_nezavisle_zdr(void) {
+    SafeRelease(&pStrokeStyle);
     SafeRelease(&pFactory);
 }
 

@@ -15,8 +15,8 @@ extern "C" {
 #define MAKE_SIZE(structbod) D2D1::SizeF(structbod.x, structbod.y)
 
 
-static void vykresli_cifernik(void);
-
+static void vykresli_cifernik(struct tm* cas);
+static void vykresli_raficku(D2D1_MATRIX_3X2_F* base_trans, float delka, float tlostka, float cas);
 
 
 extern "C" {
@@ -30,7 +30,7 @@ void vykresli(HWND hwnd, struct tm* cas) {
 
 
     pRenderTarget->Clear(D2D1::ColorF(D2D1::ColorF::White));
-    vykresli_cifernik();
+    vykresli_cifernik(cas);
 
 
     HRESULT hr = pRenderTarget->EndDraw();
@@ -43,22 +43,50 @@ void vykresli(HWND hwnd, struct tm* cas) {
 }
 
 
-static void vykresli_cifernik(void) {
+static void vykresli_cifernik(struct tm* cas) {
     D2D1::Matrix3x2F base_trans = 
         D2D1::Matrix3x2F::Scale(layout.R, layout.R)*
         D2D1::Matrix3x2F::Translation(MAKE_SIZE(layout.cif_center))
     ;
     
     for (int i = 0; i < 60; i++) {
+        float r = i % 5 ? ROZMER_R_k : ROZMER_R_K;
+
         pRenderTarget->SetTransform(
             D2D1::Matrix3x2F::Rotation(i*6)*
             base_trans
         );
         pRenderTarget->FillEllipse(
-            D2D1::Ellipse(D2D1::Point2F(0, -1), 0.03, 0.03),
+            D2D1::Ellipse(D2D1::Point2F(0, -1), r, r),
             pBlackBrush
         );
     }
 
+    if (!cas) {return;}
+    vykresli_raficku(&base_trans, ROZMER_SEK, ROZMER_T_SEK, cas->tm_sec);
+    vykresli_raficku(&base_trans, ROZMER_MIN, ROZMER_T_MIN, cas->tm_min);
+    vykresli_raficku(&base_trans, ROZMER_HOD, ROZMER_T_HOD, cas->tm_hour * 5 + (float)cas->tm_min/12);
+
+
+    pRenderTarget->SetTransform(base_trans);
+    pRenderTarget->FillEllipse(D2D1::Ellipse(D2D1::Point2F(), ROZMER_R_T, ROZMER_R_T), pBlackBrush);
+    pRenderTarget->FillEllipse(D2D1::Ellipse(D2D1::Point2F(), ROZMER_R_t, ROZMER_R_t), pWhiteBrush);
+
     pRenderTarget->SetTransform(D2D1::Matrix3x2F::Identity());
+}
+
+
+
+static void vykresli_raficku(D2D1_MATRIX_3X2_F* base_trans, float delka, float tlostka, float cas) {
+    pRenderTarget->SetTransform(
+        D2D1::Matrix3x2F::Rotation(cas*6)*
+        *base_trans
+    );
+    pRenderTarget->DrawLine(
+        D2D1::Point2F(0, delka*PRESAH),
+        D2D1::Point2F(0, -delka),
+        pBlackBrush,
+        tlostka,
+        pStrokeStyle
+    );
 }
