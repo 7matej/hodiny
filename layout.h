@@ -1,6 +1,4 @@
 #pragma once
-#include <windows.h>
-
 
 #define ROZMER_OKRAJ    50
 #define ROZMER_MEZERA   50
@@ -31,18 +29,21 @@
 
 
 struct bod {
-    int x,y;
+    float x,y;
+};
+struct obdelnik {
+    float x, y, h, w;
 };
 
 struct layout {
-    RECT text;
+    struct obdelnik text;
     struct bod cif_center;
-    int R;
+    float R;
 };
 
 extern struct layout layout;
 
-void spocitej_layout(int width, int heigh);
+void spocitej_layout(float width, float heigh);
 /*uloží do glob. proměnné layout spočtený na základě velikosti okna*/
 
 int prepocti_pro_dpi(int x, HWND hwnd);

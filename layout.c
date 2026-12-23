@@ -8,30 +8,30 @@ extern UINT GetDpiForWindow(HWND hwnd);
 
 struct layout layout;
 
-void spocitej_layout(int width, int heigh) {
+void spocitej_layout(float width, float heigh) {
     
     /*dostupné místo pro ciferník*/
-    int x = width - 2*ROZMER_OKRAJ;
-    int y = heigh - 2*ROZMER_OKRAJ - ROZMER_MEZERA - ROZMER_TEXT_H;
+    float x = width - 2*ROZMER_OKRAJ;
+    float y = heigh - 2*ROZMER_OKRAJ - ROZMER_MEZERA - ROZMER_TEXT_H;
 
-    int d = MIN(x, y);
+    float d = MIN(x, y);
     layout.R = d/2;
 
     /*rozmery textu*/
-    int text_w = x;
-    int text_h = ROZMER_TEXT_H;
+    float text_w = x;
+    float text_h = ROZMER_TEXT_H;
 
     /*rozměry vert. okraje*/
-    int okraj_y = (heigh - ROZMER_MEZERA - ROZMER_TEXT_H - d)/2;
+    float okraj_y = (heigh - ROZMER_MEZERA - ROZMER_TEXT_H - d)/2;
 
     /*souřadnice*/
     layout.cif_center.x = width/2;
     layout.cif_center.y = okraj_y + layout.R;
 
-    layout.text.left = ROZMER_OKRAJ;
-    layout.text.right = ROZMER_OKRAJ + text_w;
-    layout.text.top = okraj_y + d + ROZMER_MEZERA;
-    layout.text.bottom = layout.text.top + text_h;
+    layout.text.x = ROZMER_OKRAJ;
+    layout.text.w = text_w;
+    layout.text.y = okraj_y + d + ROZMER_MEZERA;
+    layout.text.h = text_h;
 }
 
 int prepocti_pro_dpi(int x, HWND hwnd) {

@@ -14,7 +14,7 @@ extern "C" {
 
 #define MAKE_POINT2F(structbod) D2D1::Point2F(structbod.x, structbod.y)
 #define MAKE_SIZE(structbod) D2D1::SizeF(structbod.x, structbod.y)
-#define MAKE_RECT(rect) D2D1::RectF(rect.left, rect.top, rect.right, rect.bottom)
+#define MAKE_RECT(rect) D2D1::RectF(rect.x, rect.y, rect.x + rect.w, rect.y+rect.h)
 
 
 struct paleta {
