@@ -23,8 +23,9 @@ struct paleta {
 };
 
 
-static void vykresli_cifernik(struct tm* cas, struct paleta* paleta);
+static inline void vykresli_cifernik(struct tm* cas, struct paleta* paleta);
 static void vykresli_raficku(D2D1_MATRIX_3X2_F* base_trans, struct paleta* paleta, float delka, float tlostka, float cas);
+static inline void vypln_paletu(struct paleta* paleta);
 
 extern "C" {
 
@@ -36,18 +37,7 @@ void vykresli(HWND hwnd, struct tm* cas) {
     pRenderTarget->BeginDraw();
 
     struct paleta paleta;
-    if (tmavy_rezim) {
-        paleta.popredi = D2D1::ColorF(D2D1::ColorF::White);
-        paleta.pozadi = D2D1::ColorF(D2D1::ColorF::Black);
-        paleta.stetec_popredi = pWhiteBrush;
-        paleta.stetec_pozadi = pBlackBrush;
-    } else {
-        paleta.popredi = D2D1::ColorF(D2D1::ColorF::Black);
-        paleta.pozadi = D2D1::ColorF(D2D1::ColorF::White);
-        paleta.stetec_popredi = pBlackBrush;
-        paleta.stetec_pozadi = pWhiteBrush;
-    }
-
+    vypln_paletu(&paleta);
 
     pRenderTarget->Clear(&paleta.pozadi);
     vykresli_cifernik(cas, &paleta);
@@ -133,4 +123,18 @@ static void vykresli_raficku(D2D1_MATRIX_3X2_F* base_trans, struct paleta* palet
         tlostka,
         pStrokeStyle
     );
+}
+
+static inline void vypln_paletu(struct paleta* paleta) {
+    if (tmavy_rezim) {
+        paleta->popredi = D2D1::ColorF(D2D1::ColorF::White);
+        paleta->pozadi = D2D1::ColorF(D2D1::ColorF::Black);
+        paleta->stetec_popredi = pWhiteBrush;
+        paleta->stetec_pozadi = pBlackBrush;
+    } else {
+        paleta->popredi = D2D1::ColorF(D2D1::ColorF::Black);
+        paleta->pozadi = D2D1::ColorF(D2D1::ColorF::White);
+        paleta->stetec_popredi = pBlackBrush;
+        paleta->stetec_pozadi = pWhiteBrush;
+    }
 }
