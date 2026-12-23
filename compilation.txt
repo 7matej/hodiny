@@ -25,4 +25,4 @@ gcc -c hodiny.c layout.c -Wall -Wextra -pedantic -Os -mwindows
 g++ -c objekty.cpp grafika2.cpp -Wall -Wextra -pedantic -Os -mwindows
 
 3) linkování
-g++ hodiny.o grafika2.o res.o objekty.o layout.o -o hodiny.exe -mwindows -nostdlib++ -ld2d1
+g++ hodiny.o grafika2.o res.o objekty.o layout.o -o hodiny.exe -mwindows -nostdlib++ -ld2d1 -lDwrite

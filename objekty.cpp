@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <d2d1.h>
+#include <dwrite.h>
 
 extern "C" {
 #include "layout.h"
@@ -11,6 +12,10 @@ ID2D1HwndRenderTarget   *pRenderTarget;
 ID2D1SolidColorBrush    *pBlackBrush;
 ID2D1SolidColorBrush    *pWhiteBrush;
 ID2D1StrokeStyle        *pStrokeStyle;
+IDWriteFactory          *pDWriteFactory;
+IDWriteTextFormat       *pTextFormat;
+
+
 template <class T> static void SafeRelease(T **ppT) {
     if (*ppT) {
         (*ppT)->Release();
@@ -39,12 +44,31 @@ HRESULT vytvor_nezavisle_zdr(void) {
         .dashOffset = 0,
     };
 
-    hr = pFactory->CreateStrokeStyle(
-        &vlastnosti,
-        NULL,
-        0,
-        &pStrokeStyle
+    hr = pFactory->CreateStrokeStyle(&vlastnosti, NULL, 0, &pStrokeStyle);
+    if FAILED(hr) {return hr;}
+
+    hr = DWriteCreateFactory(
+        DWRITE_FACTORY_TYPE_SHARED,
+        __uuidof(pDWriteFactory),
+        (IUnknown **)&pDWriteFactory
     );
+    if FAILED(hr) {return hr;}
+
+    hr = pDWriteFactory->CreateTextFormat(
+        L"Sitka Display",
+        NULL,
+        DWRITE_FONT_WEIGHT_LIGHT,
+        DWRITE_FONT_STYLE_NORMAL,
+        DWRITE_FONT_STRETCH_NORMAL,
+        ROZMER_FONT_H,
+        L"",
+        &pTextFormat
+    );
+    if FAILED(hr) {return hr;}
+
+    hr = pTextFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+    if FAILED(hr) {return hr;}
+    hr = pTextFormat->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
     return hr;
 }
@@ -95,6 +119,8 @@ void uvolni_zdr(void) {
 
 void uvolni_nezavisle_zdr(void) {
     SafeRelease(&pStrokeStyle);
+    SafeRelease(&pTextFormat);
+    SafeRelease(&pDWriteFactory);
     SafeRelease(&pFactory);
 }
 

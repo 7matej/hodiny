@@ -1,7 +1,7 @@
 #include <windows.h>
 #include <d2d1.h>
+#include <dwrite.h>
 #include <time.h>
-#include <assert.h>
 
 extern "C" {
 #include "spol.h"
@@ -13,6 +13,7 @@ extern "C" {
 
 #define MAKE_POINT2F(structbod) D2D1::Point2F(structbod.x, structbod.y)
 #define MAKE_SIZE(structbod) D2D1::SizeF(structbod.x, structbod.y)
+#define MAKE_RECT(rect) D2D1::RectF(rect.left, rect.top, rect.right, rect.bottom)
 
 
 static void vykresli_cifernik(struct tm* cas);
@@ -73,6 +74,21 @@ static void vykresli_cifernik(struct tm* cas) {
     pRenderTarget->FillEllipse(D2D1::Ellipse(D2D1::Point2F(), ROZMER_R_t, ROZMER_R_t), pWhiteBrush);
 
     pRenderTarget->SetTransform(D2D1::Matrix3x2F::Identity());
+
+    char napis[9];
+    wchar_t wnapis[9];
+    strftime(napis, 9, "%H:%M:%S", cas);
+    if (!MultiByteToWideChar(CP_UTF8, 0, napis, 8, wnapis, 9)) {
+        return;
+    }
+    
+    pRenderTarget->DrawText(
+        wnapis,
+        8,
+        pTextFormat,
+        MAKE_RECT(layout.text),
+        pBlackBrush
+    );
 }
 
 

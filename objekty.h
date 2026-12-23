@@ -3,12 +3,15 @@
 
 #ifdef __cplusplus
 #include <d2d1.h>
+#include <dwrite.h>
 
 extern ID2D1Factory            *pFactory;
 extern ID2D1HwndRenderTarget   *pRenderTarget;
 extern ID2D1SolidColorBrush    *pBlackBrush;
 extern ID2D1SolidColorBrush    *pWhiteBrush;
 extern ID2D1StrokeStyle        *pStrokeStyle;
+extern IDWriteFactory          *pDWriteFactory;
+extern IDWriteTextFormat       *pTextFormat;
 
 extern "C" {
 #endif
