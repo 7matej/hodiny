@@ -146,7 +146,7 @@ static struct tm* struct_cas = NULL;
             
             uvolni_zdr();
             uvolni_nezavisle_zdr();
-            barvy_end();
+            barvy_end(hwnd);
             
             PostQuitMessage(0);
         break;

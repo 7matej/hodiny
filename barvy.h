@@ -10,5 +10,5 @@ vytvoří časovač s id=reservovane_id patřící oknu hwnd
 mění barvu neklientské oblasti
 */
 
-void barvy_end(void);
+void barvy_end(HWND hwnd);
 /*uvolní zdroje*/

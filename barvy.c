@@ -37,11 +37,15 @@ void barvy_init(HWND hwnd, UINT_PTR reservovane_id) {
     }
 }
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+
 VOID casovac(HWND hwnd, UINT msg, UINT_PTR id, DWORD cas) {
     if (WaitForSingleObject(event, 0) == WAIT_OBJECT_0) {
         zjisti_hodnotu(hwnd);
     }
 }
+#pragma GCC diagnostic pop
 
 
 static void zjisti_hodnotu(HWND hwnd) {
@@ -66,7 +70,7 @@ static void zjisti_hodnotu(HWND hwnd) {
 }
 
 
-void barvy_end(void) {
+void barvy_end(HWND hwnd) {
     if (klic) {
         RegCloseKey(klic);
     }
@@ -74,6 +78,6 @@ void barvy_end(void) {
         CloseHandle(event);
     }
     if (id) {
-        KillTimer(NULL, id);
+        KillTimer(hwnd, id);
     }
 }
