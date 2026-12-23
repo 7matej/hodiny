@@ -6,6 +6,7 @@
 extern "C" {
 #include "spol.h"
 #include "layout.h"
+#include "barvy.h"
 }
 #include "objekty.h"
 #include "grafika2.h"
@@ -16,9 +17,14 @@ extern "C" {
 #define MAKE_RECT(rect) D2D1::RectF(rect.left, rect.top, rect.right, rect.bottom)
 
 
-static void vykresli_cifernik(struct tm* cas);
-static void vykresli_raficku(D2D1_MATRIX_3X2_F* base_trans, float delka, float tlostka, float cas);
+struct paleta {
+    D2D1_COLOR_F popredi, pozadi;
+    ID2D1Brush *stetec_popredi, *stetec_pozadi;
+};
 
+
+static void vykresli_cifernik(struct tm* cas, struct paleta* paleta);
+static void vykresli_raficku(D2D1_MATRIX_3X2_F* base_trans, struct paleta* paleta, float delka, float tlostka, float cas);
 
 extern "C" {
 
@@ -29,9 +35,22 @@ void vykresli(HWND hwnd, struct tm* cas) {
     BeginPaint(hwnd, &ps);
     pRenderTarget->BeginDraw();
 
+    struct paleta paleta;
+    if (tmavy_rezim) {
+        paleta.popredi = D2D1::ColorF(D2D1::ColorF::White);
+        paleta.pozadi = D2D1::ColorF(D2D1::ColorF::Black);
+        paleta.stetec_popredi = pWhiteBrush;
+        paleta.stetec_pozadi = pBlackBrush;
+    } else {
+        paleta.popredi = D2D1::ColorF(D2D1::ColorF::Black);
+        paleta.pozadi = D2D1::ColorF(D2D1::ColorF::White);
+        paleta.stetec_popredi = pBlackBrush;
+        paleta.stetec_pozadi = pWhiteBrush;
+    }
 
-    pRenderTarget->Clear(D2D1::ColorF(D2D1::ColorF::White));
-    vykresli_cifernik(cas);
+
+    pRenderTarget->Clear(&paleta.pozadi);
+    vykresli_cifernik(cas, &paleta);
 
 
     HRESULT hr = pRenderTarget->EndDraw();
@@ -44,13 +63,13 @@ void vykresli(HWND hwnd, struct tm* cas) {
 }
 
 
-static void vykresli_cifernik(struct tm* cas) {
+static void vykresli_cifernik(struct tm* cas, struct paleta* paleta) {
     D2D1::Matrix3x2F base_trans = 
         D2D1::Matrix3x2F::Scale(layout.R, layout.R)*
         D2D1::Matrix3x2F::Translation(MAKE_SIZE(layout.cif_center))
     ;
 
-    
+
     /*1. obvod ciferníku*/
     for (int i = 0; i < 60; i++) {
         float r = i % 5 ? ROZMER_R_k : ROZMER_R_K;
@@ -61,7 +80,7 @@ static void vykresli_cifernik(struct tm* cas) {
         );
         pRenderTarget->FillEllipse(
             D2D1::Ellipse(D2D1::Point2F(0, -1), r, r),
-            pBlackBrush
+            paleta->stetec_popredi
         );
     }
 
@@ -70,15 +89,15 @@ static void vykresli_cifernik(struct tm* cas) {
     if (!cas) {
         return;
     }
-    vykresli_raficku(&base_trans, ROZMER_SEK, ROZMER_T_SEK, cas->tm_sec);
-    vykresli_raficku(&base_trans, ROZMER_MIN, ROZMER_T_MIN, cas->tm_min);
-    vykresli_raficku(&base_trans, ROZMER_HOD, ROZMER_T_HOD, cas->tm_hour * 5 + (float)cas->tm_min/12);
+    vykresli_raficku(&base_trans, paleta, ROZMER_SEK, ROZMER_T_SEK, cas->tm_sec);
+    vykresli_raficku(&base_trans, paleta, ROZMER_MIN, ROZMER_T_MIN, cas->tm_min);
+    vykresli_raficku(&base_trans, paleta, ROZMER_HOD, ROZMER_T_HOD, cas->tm_hour * 5 + (float)cas->tm_min/12);
 
 
     /*3. středový puntík*/
     pRenderTarget->SetTransform(base_trans);
-    pRenderTarget->FillEllipse(D2D1::Ellipse(D2D1::Point2F(), ROZMER_R_T, ROZMER_R_T), pBlackBrush);
-    pRenderTarget->FillEllipse(D2D1::Ellipse(D2D1::Point2F(), ROZMER_R_t, ROZMER_R_t), pWhiteBrush);
+    pRenderTarget->FillEllipse(D2D1::Ellipse(D2D1::Point2F(), ROZMER_R_T, ROZMER_R_T), paleta->stetec_popredi);
+    pRenderTarget->FillEllipse(D2D1::Ellipse(D2D1::Point2F(), ROZMER_R_t, ROZMER_R_t), paleta->stetec_pozadi);
 
     pRenderTarget->SetTransform(D2D1::Matrix3x2F::Identity());
 
@@ -96,13 +115,13 @@ static void vykresli_cifernik(struct tm* cas) {
         8,
         pTextFormat,
         MAKE_RECT(layout.text),
-        pBlackBrush
+        paleta->stetec_popredi
     );
 }
 
 
 
-static void vykresli_raficku(D2D1_MATRIX_3X2_F* base_trans, float delka, float tlostka, float cas) {
+static void vykresli_raficku(D2D1_MATRIX_3X2_F* base_trans, struct paleta* paleta, float delka, float tlostka, float cas) {
     pRenderTarget->SetTransform(
         D2D1::Matrix3x2F::Rotation(cas*6)*
         *base_trans
@@ -110,7 +129,7 @@ static void vykresli_raficku(D2D1_MATRIX_3X2_F* base_trans, float delka, float t
     pRenderTarget->DrawLine(
         D2D1::Point2F(0, delka*PRESAH),
         D2D1::Point2F(0, -delka),
-        pBlackBrush,
+        paleta->stetec_popredi,
         tlostka,
         pStrokeStyle
     );

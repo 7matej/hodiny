@@ -4,6 +4,7 @@
 #include "grafika2.h"
 #include "objekty.h"
 #include "layout.h"
+#include "barvy.h"
 #include "spol.h"
 
 static const char jmeno_tridy[] = "HodinyHlOkno";
@@ -45,11 +46,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
         "Hodiny",
         WS_OVERLAPPEDWINDOW,
         CW_USEDEFAULT, CW_USEDEFAULT, ROZMER_MIN_W, ROZMER_MIN_H,
-        NULL, NULL, hInstance, NULL);
-
-    ERRORREP(!hwnd, "Window Creation Failed!");
-
+        NULL, NULL, hInstance, NULL
+    );
     /*zde je vykonán kód ve WM_CREATE*/
+    ERRORREP(!hwnd, "Window Creation Failed!");
 
 
     ShowWindow(hwnd, nCmdShow);
@@ -89,6 +89,8 @@ static struct tm* struct_cas = NULL;
             if FAILED(vytvor_nezavisle_zdr()) {
                 return -1;
             }
+
+            barvy_init(hwnd, ID_TIMER_BARVY);
             break;
         }
 
@@ -144,6 +146,7 @@ static struct tm* struct_cas = NULL;
             
             uvolni_zdr();
             uvolni_nezavisle_zdr();
+            barvy_end();
             
             PostQuitMessage(0);
         break;

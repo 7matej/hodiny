@@ -19,5 +19,5 @@
 /*ID*/
 #define ID_MANIFEST 1
 
-#define ID_CAS 101
+#define ID_TIMER_BARVY 101
 #define ID_TIMER 102
