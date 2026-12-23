@@ -1,18 +1,3 @@
-#po částech
-gcc  /*něco.c*/ -c -Wall -Wextra -pedantic -Os -mwindows
-windres resources.rc -o res.o
-
-#linkování
-gcc hodiny.o grafika.o text.o res.o layout.o rozmery.o -o hodiny.exe -mwindows
-
-
-
-
-#najednou
-gcc hodiny.c grafika.c text.c res.o layout.c rozmery.c -o hodiny.exe -Wall -Wextra -pedantic -Os -mwindows
-
-
-#nově
 #1) C
 #po částech
 gcc  /*něco.c*/ -c -Wall -Wextra -pedantic -Os -mwindows

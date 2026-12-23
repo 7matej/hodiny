@@ -46,3 +46,4 @@ void spocitej_layout(int width, int heigh);
 /*uloží do glob. proměnné layout spočtený na základě velikosti okna*/
 
 int prepocti_pro_dpi(int x, HWND hwnd);
+/*přepočte rozměr v pixelech při dpi 96 na rozměr v pixel při aktuálním dpi okna*/

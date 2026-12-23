@@ -49,7 +49,9 @@ static void vykresli_cifernik(struct tm* cas) {
         D2D1::Matrix3x2F::Scale(layout.R, layout.R)*
         D2D1::Matrix3x2F::Translation(MAKE_SIZE(layout.cif_center))
     ;
+
     
+    /*1. obvod ciferníku*/
     for (int i = 0; i < 60; i++) {
         float r = i % 5 ? ROZMER_R_k : ROZMER_R_K;
 
@@ -63,25 +65,32 @@ static void vykresli_cifernik(struct tm* cas) {
         );
     }
 
-    if (!cas) {return;}
+
+    /*2. ručičky*/
+    if (!cas) {
+        return;
+    }
     vykresli_raficku(&base_trans, ROZMER_SEK, ROZMER_T_SEK, cas->tm_sec);
     vykresli_raficku(&base_trans, ROZMER_MIN, ROZMER_T_MIN, cas->tm_min);
     vykresli_raficku(&base_trans, ROZMER_HOD, ROZMER_T_HOD, cas->tm_hour * 5 + (float)cas->tm_min/12);
 
 
+    /*3. středový puntík*/
     pRenderTarget->SetTransform(base_trans);
     pRenderTarget->FillEllipse(D2D1::Ellipse(D2D1::Point2F(), ROZMER_R_T, ROZMER_R_T), pBlackBrush);
     pRenderTarget->FillEllipse(D2D1::Ellipse(D2D1::Point2F(), ROZMER_R_t, ROZMER_R_t), pWhiteBrush);
 
     pRenderTarget->SetTransform(D2D1::Matrix3x2F::Identity());
 
+
+    /*4. digitální čas*/
     char napis[9];
     wchar_t wnapis[9];
     strftime(napis, 9, "%H:%M:%S", cas);
+    
     if (!MultiByteToWideChar(CP_UTF8, 0, napis, 8, wnapis, 9)) {
         return;
     }
-    
     pRenderTarget->DrawText(
         wnapis,
         8,
