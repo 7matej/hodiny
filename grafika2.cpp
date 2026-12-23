@@ -100,6 +100,10 @@ static void vykresli_cifernik(struct tm* cas, struct paleta* paleta) {
     if (!MultiByteToWideChar(CP_UTF8, 0, napis, 8, wnapis, 9)) {
         return;
     }
+
+    if (!pTextFormat) {
+        return;
+    }
     pRenderTarget->DrawText(
         wnapis,
         8,

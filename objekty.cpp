@@ -23,9 +23,27 @@ template <class T> static void SafeRelease(T **ppT) {
     }
 }
 
-static void zavolej_layout(void) {
+static void vytvor_zdr_zavisle_na_velikosti(void) {
     D2D1_SIZE_F fsize = pRenderTarget->GetSize();
     spocitej_layout(fsize.width, fsize.height);
+
+    /*vytvor font patřičné velikosti*/
+    SafeRelease(&pTextFormat);
+    HRESULT hr = pDWriteFactory->CreateTextFormat(
+        L"Sitka Display",
+        NULL,
+        DWRITE_FONT_WEIGHT_LIGHT,
+        DWRITE_FONT_STYLE_NORMAL,
+        DWRITE_FONT_STRETCH_NORMAL,
+        layout.font_h,
+        L"",
+        &pTextFormat
+    );
+    if FAILED(hr) {return;}
+
+    hr = pTextFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+    if FAILED(hr) {return;}
+    hr = pTextFormat->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 }
 
 
@@ -52,31 +70,16 @@ HRESULT vytvor_nezavisle_zdr(void) {
         __uuidof(pDWriteFactory),
         (IUnknown **)&pDWriteFactory
     );
-    if FAILED(hr) {return hr;}
-
-    hr = pDWriteFactory->CreateTextFormat(
-        L"Sitka Display",
-        NULL,
-        DWRITE_FONT_WEIGHT_LIGHT,
-        DWRITE_FONT_STYLE_NORMAL,
-        DWRITE_FONT_STRETCH_NORMAL,
-        ROZMER_FONT_H,
-        L"",
-        &pTextFormat
-    );
-    if FAILED(hr) {return hr;}
-
-    hr = pTextFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-    if FAILED(hr) {return hr;}
-    hr = pTextFormat->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-
+    
     return hr;
 }
 
 
 HRESULT vytvor_zdr(HWND hwnd) {
     HRESULT hr = S_OK;
-    if (pRenderTarget != NULL) {return hr;}
+    if (pRenderTarget != NULL) {
+        return hr;
+    }
     
     RECT rc;
     GetClientRect(hwnd, &rc);
@@ -94,7 +97,7 @@ HRESULT vytvor_zdr(HWND hwnd) {
 
     hr = pRenderTarget->CreateSolidColorBrush(D2D1::ColorF(1, 1, 1), &pWhiteBrush);
 
-    zavolej_layout();
+    vytvor_zdr_zavisle_na_velikosti();
     return hr;
 }
 
@@ -107,7 +110,7 @@ void resize(HWND hwnd) {
         D2D1_SIZE_U size = D2D1::SizeU(rc.right, rc.bottom);
         pRenderTarget->Resize(size);
 
-        zavolej_layout();
+        vytvor_zdr_zavisle_na_velikosti();
     }
 }
 

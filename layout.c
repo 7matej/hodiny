@@ -10,19 +10,26 @@ struct layout layout;
 
 void spocitej_layout(float width, float heigh) {
     
-    /*dostupné místo pro ciferník*/
+    /*dostupné místo pro ciferník a text*/
     float x = width - 2*ROZMER_OKRAJ;
-    float y = heigh - 2*ROZMER_OKRAJ - ROZMER_MEZERA - ROZMER_TEXT_H;
+    float y = heigh - 2*ROZMER_OKRAJ - ROZMER_MEZERA;
 
-    float d = MIN(x, y);
+    /*výpočet zvětšení ciferníku s*/
+    float s1 = x/ROZMER_D;
+    float s2 = (y - ROZMER_H * (1 - ROZMER_P))/(ROZMER_D + ROZMER_H * ROZMER_P);
+    float s = MIN(s1, s2);
+
+    /*rozměry ciferníku*/
+    float d = ROZMER_D * s;
     layout.R = d/2;
 
     /*rozmery textu*/
     float text_w = x;
-    float text_h = ROZMER_TEXT_H;
+    float text_h = ROZMER_H*((s-1)*ROZMER_P + 1);
+    layout.font_h = ROZMER_FONT_H*((s-1)*ROZMER_P + 1);
 
     /*rozměry vert. okraje*/
-    float okraj_y = (heigh - ROZMER_MEZERA - ROZMER_TEXT_H - d)/2;
+    float okraj_y = (heigh - ROZMER_MEZERA - text_h - d)/2;
 
     /*souřadnice*/
     layout.cif_center.x = width/2;

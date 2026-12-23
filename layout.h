@@ -2,14 +2,19 @@
 
 #define ROZMER_OKRAJ    50
 #define ROZMER_MEZERA   50
-#define ROZMER_TEXT_H   50
+
+#define ROZMER_H        50              /*výška textového pole*/
+#define ROZMER_R        92              /*rozměy ciferníku*/
+#define ROZMER_D        (2*ROZMER_R)
+#define ROZMER_P        1               /*poměr zvětšování textu ku ciferníku*/
 
 #define ROZMER_FONT_H   36
 
-#define ROZMER_MIN_W    300
+#define ROZMER_MIN_W    300             /*minimální rozměry okna*/
 #define ROZMER_MIN_H    500
 
 
+/*rozměry komponent ciferníku, relativně k poloměru*/
 #define ROZMER_SEK      1
 #define ROZMER_MIN      0.9
 #define ROZMER_HOD      0.4
@@ -38,7 +43,7 @@ struct obdelnik {
 struct layout {
     struct obdelnik text;
     struct bod cif_center;
-    float R;
+    float R, font_h;
 };
 
 extern struct layout layout;
