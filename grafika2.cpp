@@ -117,7 +117,7 @@ static void vykresli_raficku(D2D1_MATRIX_3X2_F* base_trans, struct paleta* palet
         *base_trans
     );
     pRenderTarget->DrawLine(
-        D2D1::Point2F(0, delka*PRESAH),
+        D2D1::Point2F(0, delka*ROZMER_PRESAH),
         D2D1::Point2F(0, -delka),
         paleta->stetec_popredi,
         tlostka,

@@ -16,6 +16,12 @@ static void zjisti_hodnotu(HWND hwnd);
 VOID casovac(HWND hwnd, UINT msg, UINT_PTR id, DWORD cas);
 
 
+/*nastavení tmavého režimu je uloženo v registru pod cestou
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize\AppsUseLightTheme
+aplikace sleduje změny pomocí RegNotifyChangeKeyValue a Timeru
+*/
+
+
 void barvy_init(HWND hwnd, UINT_PTR reservovane_id) {
     LSTATUS st = RegOpenKeyEx(
         HKEY_CURRENT_USER,

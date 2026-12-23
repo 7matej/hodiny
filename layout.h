@@ -24,7 +24,7 @@
 #define ROZMER_R_K      0.04
 #define ROZMER_R_k      0.02
 
-#define PRESAH          0.13
+#define ROZMER_PRESAH   0.13
 
 
 
