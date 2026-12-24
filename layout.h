@@ -6,7 +6,7 @@
 #define ROZMER_H        50              /*výška textového pole*/
 #define ROZMER_R        92              /*rozměy ciferníku*/
 #define ROZMER_D        (2*ROZMER_R)
-#define ROZMER_P        1               /*poměr zvětšování textu ku ciferníku*/
+#define ROZMER_P        0.9             /*poměr zvětšování textu ku ciferníku, musí být <= 1*/
 
 #define ROZMER_FONT_H   36
 
