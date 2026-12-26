@@ -1,12 +1,13 @@
+#1) C
 #po částech
 gcc  /*něco.c*/ -c -Wall -Wextra -pedantic -Os -mwindows
 windres resources.rc -o res.o
 
-#linkování
-gcc hodiny.o grafika.o text.o res.o layout.o rozmery.o -o hodiny.exe -mwindows
-
-
-
-
 #najednou
-gcc hodiny.c grafika.c text.c res.o layout.c rozmery.c -o hodiny.exe -Wall -Wextra -pedantic -Os -mwindows
+gcc -c hodiny.c layout.c barvy.c -Wall -Wextra -pedantic -Os -mwindows
+
+2)C++
+g++ -c objekty.cpp grafika2.cpp -Wall -Wextra -Os -mwindows
+
+3) linkování
+g++ hodiny.o grafika2.o res.o objekty.o layout.o barvy.o -o hodiny.exe -mwindows -nostdlib++ -ld2d1 -lDwrite -ldwmapi

@@ -1,8 +1,10 @@
 #include <windows.h>
 #include <time.h>
 
-#include "grafika.h"
-#include "rozmery.h"
+#include "grafika2.h"
+#include "objekty.h"
+#include "layout.h"
+#include "barvy.h"
 #include "spol.h"
 
 static const char jmeno_tridy[] = "HodinyHlOkno";
@@ -43,15 +45,12 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
         jmeno_tridy,
         "Hodiny",
         WS_OVERLAPPEDWINDOW,
-        CW_USEDEFAULT, CW_USEDEFAULT, puvodni.min_w, puvodni.min_h,
-        NULL, NULL, hInstance, NULL);
-
+        CW_USEDEFAULT, CW_USEDEFAULT, ROZMER_MIN_W, ROZMER_MIN_H,
+        NULL, NULL, hInstance, NULL
+    );
+    /*zde je vykonán kód ve WM_CREATE*/
     ERRORREP(!hwnd, "Window Creation Failed!");
 
-    /*zde je vykonák kód ve WM_CREATE*/
-
-    rozmery_init(hwnd);
-    uprav_rozmery_okna(hwnd);
 
     ShowWindow(hwnd, nCmdShow);
     UpdateWindow(hwnd);
@@ -77,8 +76,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 
 
-LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
-{
+LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 static __time64_t old_time = -1;
 static struct tm* struct_cas = NULL;
 
@@ -87,19 +85,37 @@ static struct tm* struct_cas = NULL;
         case WM_CREATE: {
             UINT_PTR vysledek = SetTimer(hwnd, ID_TIMER, 200, NULL);
             ERRORREP(!vysledek, "Failed to create timer!");
+
+            if FAILED(vytvor_nezavisle_zdr()) {
+                return -1;
+            }
+
+            barvy_init(hwnd, ID_TIMER_BARVY);
             break;
         }
 
         case WM_DPICHANGED: {
-            zmen_dpi(hwnd, (RECT*)lParam, LOWORD(wParam));
+            RECT* nove_okno = (RECT*)lParam;
+            SetWindowPos(
+                hwnd, NULL, 
+                nove_okno->left, nove_okno->top, 
+                nove_okno->right - nove_okno->left,
+                nove_okno->bottom - nove_okno->top,
+                SWP_NOZORDER | SWP_NOACTIVATE
+            );
             break;
         }
 
         case WM_GETMINMAXINFO: {
             LPMINMAXINFO info = (LPMINMAXINFO) lParam;
-            info->ptMinTrackSize.x = rozmery.min_w;
-            info->ptMinTrackSize.y = rozmery.min_h;
+            info->ptMinTrackSize.x = prepocti_pro_dpi(ROZMER_MIN_W, hwnd);
+            info->ptMinTrackSize.y = prepocti_pro_dpi(ROZMER_MIN_H, hwnd);
             break;
+        }
+
+        case WM_SIZE: {
+            resize(hwnd);
+            return DefWindowProc(hwnd, msg, wParam, lParam);
         }
 
         case WM_TIMER: {
@@ -118,11 +134,8 @@ static struct tm* struct_cas = NULL;
         }
 
         case WM_PAINT: {
-            if (struct_cas) {
-                vykresli(hwnd, struct_cas);
-                break;
-            }
-            return DefWindowProc(hwnd, msg, wParam, lParam);
+            vykresli(hwnd, struct_cas);
+            break;
         }
 
         case WM_CLOSE:
@@ -130,7 +143,11 @@ static struct tm* struct_cas = NULL;
         break;
         case WM_DESTROY:
             KillTimer(hwnd, ID_TIMER);
-            ukonci_kresleni();
+            
+            uvolni_zdr();
+            uvolni_nezavisle_zdr();
+            barvy_end(hwnd);
+            
             PostQuitMessage(0);
         break;
 
