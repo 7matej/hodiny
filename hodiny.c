@@ -77,7 +77,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 
 LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
-static __time64_t old_time = -1;
+static time_t old_time = -1;
 static struct tm* struct_cas = NULL;
 
     switch(msg)
@@ -119,13 +119,13 @@ static struct tm* struct_cas = NULL;
         }
 
         case WM_TIMER: {
-            __time64_t new_time;
-            _time64(&new_time);
+            time_t new_time;
+            time(&new_time);
 
             if (new_time != old_time) {
                 old_time = new_time;
 
-                struct_cas = _localtime64(&new_time);
+                struct_cas = localtime(&new_time);
                 InvalidateRect(hwnd, NULL, FALSE);
                 break;
             }
